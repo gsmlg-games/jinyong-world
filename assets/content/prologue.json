@@ -1,0 +1,180 @@
+{
+  "id": "jianghu_prologue",
+  "version": 1,
+  "title": "江湖初行",
+  "startLocationId": "village",
+  "initialHp": 40,
+  "facts": [
+    "rumor_heard",
+    "valley_known",
+    "helped_innkeeper",
+    "threatened_innkeeper",
+    "guard_defeated",
+    "shrine_visited"
+  ],
+  "books": [
+    {"id": "prototype_scroll", "title": "天书残卷 · 序章"}
+  ],
+  "locations": [
+    {
+      "id": "village",
+      "name": "溪山村",
+      "description": "青山环抱的小村。这里可以打听消息，也能在失利后安心休整。",
+      "x": 0.22,
+      "y": 0.68
+    },
+    {
+      "id": "inn",
+      "name": "听雨客栈",
+      "description": "江湖人在此歇脚。掌柜见过一名携带残卷的过客，却不愿轻易透露去向。",
+      "x": 0.47,
+      "y": 0.48,
+      "discoverFacts": ["rumor_heard"]
+    },
+    {
+      "id": "valley",
+      "name": "断霞谷",
+      "description": "山谷中有人守着一册旧卷。想要带走它，需要先通过一场切磋。",
+      "x": 0.73,
+      "y": 0.29,
+      "discoverFacts": ["rumor_heard"],
+      "requireFacts": ["valley_known"],
+      "lockedReason": "山路难辨，需要先在听雨客栈打听入口。"
+    },
+    {
+      "id": "shrine",
+      "name": "山间古祠",
+      "description": "残卷提到的古祠。你此前的处事方式，已经先一步传到这里。",
+      "x": 0.78,
+      "y": 0.71,
+      "discoverFacts": ["guard_defeated"]
+    }
+  ],
+  "events": [
+    {
+      "id": "village_rumor",
+      "locationId": "village",
+      "title": "村口传闻",
+      "text": "树下的老人招手道：听雨客栈近日来过一位带着残卷的旅人。若想寻访江湖，便从那里问起。",
+      "choices": [
+        {
+          "id": "listen",
+          "text": "记下客栈与山谷的位置",
+          "effects": {
+            "setFacts": ["rumor_heard"],
+            "message": "你得知听雨客栈的位置，也听说了尚不知如何进入的断霞谷。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "village_rest",
+      "locationId": "village",
+      "title": "借宿休整",
+      "text": "村中留有一间客房。喝一碗热粥，调匀气息，便可重新上路。",
+      "repeatable": true,
+      "choices": [
+        {
+          "id": "rest",
+          "text": "休息片刻，恢复气血",
+          "effects": {
+            "heal": 40,
+            "message": "气血已经恢复，可以继续探索。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inn_information",
+      "locationId": "inn",
+      "title": "掌柜的难处",
+      "text": "掌柜正为搬运药材发愁。他知道进入断霞谷的小路，却还拿不准是否应该信任你。",
+      "choices": [
+        {
+          "id": "help",
+          "text": "帮忙搬好药材，再向他打听",
+          "effects": {
+            "setFacts": ["valley_known", "helped_innkeeper"],
+            "message": "掌柜感念你的帮忙，将山谷入口详细相告。你的善意也会被旁人记住。"
+          }
+        },
+        {
+          "id": "threaten",
+          "text": "以强硬态度要求他交代小路",
+          "effects": {
+            "setFacts": ["valley_known", "threatened_innkeeper"],
+            "message": "掌柜勉强说出了入口。你得到了线索，也留下了咄咄逼人的印象。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "valley_guard",
+      "locationId": "valley",
+      "title": "守卷人的试炼",
+      "text": "守卷人将旧册放在石台上：带走它的人，至少要有护住它的本领。我们点到为止，输了也可以休整后再来。",
+      "choices": [
+        {
+          "id": "challenge",
+          "text": "选定作战方针，接受切磋",
+          "encounterId": "scroll_keeper",
+          "effects": {
+            "setFacts": ["guard_defeated"],
+            "grantBooks": ["prototype_scroll"],
+            "message": "守卷人认可了你的身手。你获得天书残卷，并从卷中发现山间古祠的位置。"
+          },
+          "onDefeat": {
+            "message": "切磋暂时失利。守卷人收手让路，你可以返回溪山村恢复气血，再来挑战。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrine_helped",
+      "locationId": "shrine",
+      "title": "善意的回声",
+      "text": "守祠人已经听掌柜提起你：肯替陌生人分担难处的人，值得多一分信任。他为你指出残卷上另一条尚待寻访的线索。",
+      "discoverFacts": ["helped_innkeeper"],
+      "requireFacts": ["guard_defeated"],
+      "choices": [
+        {
+          "id": "continue",
+          "text": "记下新的线索",
+          "effects": {
+            "setFacts": ["shrine_visited"],
+            "message": "序章完成。你的帮助改变了另一个地点的人物态度；后续天书将在此继续扩展。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shrine_threatened",
+      "locationId": "shrine",
+      "title": "声名的代价",
+      "text": "守祠人听说了你在客栈的强硬行事，言语间留着戒心。但见到残卷之后，他仍愿意让你查阅祠中的旧碑。",
+      "discoverFacts": ["threatened_innkeeper"],
+      "requireFacts": ["guard_defeated"],
+      "choices": [
+        {
+          "id": "continue",
+          "text": "从旧碑中寻找下一条线索",
+          "effects": {
+            "setFacts": ["shrine_visited"],
+            "message": "序章完成。你的强硬改变了另一个地点的人物态度，但仍保留了继续探索的道路。"
+          }
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "id": "scroll_keeper",
+      "name": "守卷人",
+      "description": "点到为止的切磋。选择一种方针后，攻防过程将自动进行。",
+      "enemyHp": 42,
+      "enemyAttack": 9,
+      "playerAttack": 10,
+      "maxRounds": 30
+    }
+  ]
+}

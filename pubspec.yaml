@@ -1,0 +1,32 @@
+name: jinyong_world
+description: Local-first wuxia RPG with point-and-click exploration and automatic combat.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: 1.38.2
+  shared_preferences: 2.5.6
+  material_ui: 1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/content/prologue.json
+  fonts:
+    - family: JianghuSans
+      fonts:
+        - asset: assets/fonts/jianghu-sans.ttf
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/jianghu-sans.ttf

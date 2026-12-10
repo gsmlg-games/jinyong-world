@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Rebuild the bundled sample font from an immutable, verified Google Fonts blob."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import io
+import json
+from pathlib import Path
+import unicodedata
+import urllib.request
+
+import fontTools
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+
+FONT_BLOB = "fb0637bafbcd804fe32152370a1225990745b4bc"
+LICENSE_BLOB = "1c9f43281b8f216c5461fe9ac729afbade7724e4"
+SOURCE_COMMIT = "a85815a42757630ce188fdad368c2dfc444d4773"
+SOURCE_SHA256 = "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+LICENSE_SHA256 = "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+SOURCE_URL = (
+    f"https://raw.githubusercontent.com/google/fonts/{SOURCE_COMMIT}/"
+    "ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+)
+
+
+def read_verified_blob(local_path: Path | None, blob: str, sha256: str) -> bytes:
+    if local_path is not None:
+        data = local_path.read_bytes()
+    else:
+        request = urllib.request.Request(
+            f"https://api.github.com/repos/google/fonts/git/blobs/{blob}",
+            headers={"Accept": "application/vnd.github.raw+json"},
+        )
+        with urllib.request.urlopen(request, timeout=45) as response:
+            data = response.read()
+        if data.startswith(b"{"):
+            data = base64.b64decode(json.loads(data)["content"])
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ValueError("The downloaded source does not match the pinned SHA-256.")
+    return data
+
+
+def build(source_path: Path | None, license_path: Path | None) -> None:
+    output_dir = Path(__file__).resolve().parent
+    project_root = output_dir.parents[1]
+    source_files = sorted((project_root / "lib").rglob("*.dart")) + [
+        project_root / "assets/content/prologue.json"
+    ]
+    required = {
+        ord(character)
+        for path in source_files
+        for character in path.read_text(encoding="utf-8")
+        if not unicodedata.category(character).startswith("C")
+    }
+    supplemental = (
+        set(range(0x20, 0x7F))
+        | set(range(0x3000, 0x3040))
+        | set(range(0xFF01, 0xFF61))
+        | {ord(c) for c in "\u00a0“”‘’…—–‑·•‧∙→←↑↓×÷−±∞°℃‰‹›«»©®™\ufffd"}
+    )
+    source = read_verified_blob(source_path, FONT_BLOB, SOURCE_SHA256)
+    license_data = read_verified_blob(license_path, LICENSE_BLOB, LICENSE_SHA256)
+    font = TTFont(io.BytesIO(source), recalcTimestamp=False)
+    original_version = font["name"].getDebugName(5)
+    supported = set(font.getBestCmap())
+    missing = required - supported
+    if missing:
+        raise ValueError(
+            "Source font has no glyphs for required codepoints: "
+            + ", ".join(f"U+{cp:04X}" for cp in sorted(missing))
+        )
+    retained = (required | supplemental) & supported
+    options = subset.Options()
+    options.hinting = False
+    options.layout_features = ["kern", "liga"]
+    options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14, 16, 17]
+    options.recalc_timestamp = False
+    subsetter = subset.Subsetter(options=options)
+    subsetter.populate(unicodes=retained)
+    subsetter.subset(font)
+    font = instantiateVariableFont(font, {"wght": 400}, inplace=True)
+    font.recalcTimestamp = False
+    renamed = {
+        1: "JianghuSans",
+        2: "Regular",
+        3: "JianghuSans-Regular;NotoSansSC;sample-subset",
+        4: "JianghuSans Regular",
+        6: "JianghuSans-Regular",
+        16: "JianghuSans",
+        17: "Regular",
+    }
+    names = font["name"]
+    for name_id, value in renamed.items():
+        names.names = [entry for entry in names.names if entry.nameID != name_id]
+        names.setName(value, name_id, 3, 1, 0x409)
+    target = output_dir / "jianghu-sans.ttf"
+    font.save(target)
+    (output_dir / "OFL.txt").write_bytes(license_data)
+    rebuilt = TTFont(target, recalcTimestamp=False)
+    if not required.issubset(rebuilt.getBestCmap()):
+        raise ValueError("The generated font does not cover the source text.")
+    data = target.read_bytes()
+    metadata = {
+        "family": "JianghuSans",
+        "weight": 400,
+        "sourceFamily": "Noto Sans SC",
+        "sourceVersion": original_version,
+        "sourceUrl": SOURCE_URL,
+        "sourceCommit": SOURCE_COMMIT,
+        "sourceGitBlob": FONT_BLOB,
+        "sourceSha256": SOURCE_SHA256,
+        "licenseUrl": (
+            f"https://raw.githubusercontent.com/google/fonts/{SOURCE_COMMIT}/"
+            "ofl/notosanssc/OFL.txt"
+        ),
+        "licenseSha256": LICENSE_SHA256,
+        "fontToolsVersion": fontTools.__version__,
+        "sourceFiles": [str(path.relative_to(project_root)) for path in source_files],
+        "requiredCodepointCount": len(required),
+        "codepoints": [f"U+{cp:04X}" for cp in sorted(retained)],
+        "glyphCount": len(rebuilt.getGlyphOrder()),
+        "fileBytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+    (output_dir / "provenance.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        f"Built {target.name}: {len(data)} bytes; "
+        f"{len(required)} required / {len(retained)} retained codepoints; "
+        f"source {original_version}; fontTools {fontTools.__version__}"
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, help="An already downloaded, pinned original TTF.")
+    parser.add_argument("--license", type=Path, help="An already downloaded, pinned original OFL.txt.")
+    arguments = parser.parse_args()
+    build(arguments.source, arguments.license)
