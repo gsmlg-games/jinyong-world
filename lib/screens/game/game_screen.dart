@@ -1,10 +1,10 @@
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/engine.dart';
-import '../game/jianghu_map.dart';
-import '../infrastructure/save_codec.dart';
-import 'battle_dialog.dart';
+import 'package:app_game_core/app_game_core.dart';
+import 'package:app_game_engine/app_game_engine.dart';
+import 'package:app_game_storage/app_game_storage.dart';
+import 'package:app_game_widget/app_game_widget.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({

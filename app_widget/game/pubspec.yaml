@@ -1,0 +1,18 @@
+name: app_game_widget
+description: Reusable game presentation widgets.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  app_game_core: any
+  material_ui: 1.13.0
+
+dev_dependencies:
+  flutter_lints: 6.0.0

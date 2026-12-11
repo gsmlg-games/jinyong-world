@@ -4,7 +4,7 @@ import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/painting.dart';
 
-import '../core/engine.dart';
+import 'package:app_game_core/app_game_core.dart';
 
 /// A presentation-only map. All travel requests are validated by the reducer.
 class JianghuMap extends FlameGame with TapCallbacks {

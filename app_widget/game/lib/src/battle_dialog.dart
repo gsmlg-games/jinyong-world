@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../core/engine.dart';
+import 'package:app_game_core/app_game_core.dart';
 
 /// Plays an already-resolved report; timers never advance game rules.
 class BattleDialog extends StatefulWidget {

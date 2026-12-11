@@ -2,22 +2,34 @@ name: jinyong_world
 description: Local-first wuxia RPG with point-and-click exploration and automatic combat.
 publish_to: none
 version: 0.1.0+1
+repository: https://github.com/gsmlg-games/jinyong-world
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
   flutter: '>=3.50.0'
 
+workspace:
+  - app_lib/game_core
+  - app_lib/game_storage
+  - app_lib/game_engine
+  - app_widget/game
+
 dependencies:
   flutter:
     sdk: flutter
   flame: 1.38.2
-  shared_preferences: 2.5.6
   material_ui: 1.13.0
+  app_game_core: any
+  app_game_storage: any
+  app_game_engine: any
+  app_game_widget: any
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: 6.0.0
+  melos: 8.10.0
+  yaml: 3.1.4
 
 flutter:
   uses-material-design: true
@@ -30,3 +42,93 @@ flutter:
     - family: Roboto
       fonts:
         - asset: assets/fonts/jianghu-sans.ttf
+
+melos:
+  name: jinyong_world
+  useRootAsPackage: true
+  command:
+    version:
+      branch: main
+      releaseUrl: true
+  scripts:
+    prepare:
+      description: Bootstrap and validate the workspace and bundled content.
+      steps:
+        - dart run melos bootstrap
+        - dart run melos run verify-workspace
+        - dart run melos run validate-content
+    verify-workspace:
+      run: dart run tool/verify_workspace.dart
+      description: Check package registration, dependency boundaries, and the shared lockfile.
+    validate-content:
+      run: dart run tool/validate_content.dart
+      description: Validate the application's bundled story data.
+    analyze:
+      description: Analyze pure Dart packages and Flutter packages including the root app.
+      steps:
+        - dart run melos run analyze:dart
+        - dart run melos run analyze:flutter
+    analyze:dart:
+      exec:
+        command: dart analyze --fatal-infos
+        concurrency: 1
+        orderDependents: true
+        failFast: true
+      packageFilters:
+        flutter: false
+    analyze:flutter:
+      exec:
+        command: flutter analyze --fatal-infos --no-pub
+        concurrency: 1
+        orderDependents: true
+        failFast: true
+      packageFilters:
+        flutter: true
+    test:
+      description: Test the rule package and the root application's complete game flow.
+      steps:
+        - dart run melos run test:dart
+        - dart run melos run test:flutter
+    test:dart:
+      exec:
+        command: dart test
+        concurrency: 1
+        orderDependents: true
+        failFast: true
+      packageFilters:
+        flutter: false
+        dirExists: test
+    test:flutter:
+      exec:
+        command: flutter test --no-pub
+        concurrency: 1
+        orderDependents: true
+        failFast: true
+      packageFilters:
+        flutter: true
+        dirExists: test
+    format:
+      run: dart format lib test tool app_lib app_widget app_bloc app_form app_plugin
+      description: Format application, tools, and workspace package sources.
+    format-check:
+      run: dart format --output=none --set-exit-if-changed lib test tool app_lib app_widget app_bloc app_form app_plugin
+      description: Check formatting across every package group.
+    fix:
+      exec:
+        command: dart fix --apply
+        concurrency: 1
+        orderDependents: true
+    fix-dry-run:
+      exec:
+        command: dart fix --dry-run
+        concurrency: 1
+        orderDependents: true
+    outdated:
+      run: dart pub outdated
+      description: Inspect dependencies for the shared Pub workspace.
+    upgrade:
+      run: dart pub upgrade --major-versions --no-example
+      description: Update dependencies once for the shared Pub workspace.
+    build:web:
+      run: flutter build web --release --no-web-resources-cdn
+      description: Build the root app with bundled renderer resources.

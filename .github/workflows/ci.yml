@@ -26,18 +26,22 @@ jobs:
           git clone --depth 1 --branch "$flutter_version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter-sdk"
           echo "$RUNNER_TEMP/flutter-sdk/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/flutter-sdk/bin/flutter" --version
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Install locked workspace dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Bootstrap Melos workspace
+        run: dart run melos bootstrap --enforce-lockfile
+      - name: Verify workspace
+        run: dart run melos run verify-workspace
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test tool
+        run: dart run melos run format-check
       - name: Validate bundled content
-        run: dart run tool/validate_content.dart
+        run: dart run melos run validate-content
       - name: Analyze
-        run: flutter analyze
+        run: dart run melos run analyze
       - name: Test
-        run: flutter test
+        run: dart run melos run test
       - name: Build Web
-        run: flutter build web --release --no-web-resources-cdn
+        run: dart run melos run build:web
       - name: Upload Web build
         uses: actions/upload-artifact@v4
         with:

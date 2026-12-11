@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jinyong_world/core/engine.dart';
-import 'package:jinyong_world/game/jianghu_map.dart';
-import 'package:jinyong_world/infrastructure/save_codec.dart';
-import 'package:jinyong_world/ui/game_screen.dart';
+import 'package:app_game_core/app_game_core.dart';
+import 'package:app_game_engine/app_game_engine.dart';
+import 'package:app_game_storage/app_game_storage.dart';
+import 'package:jinyong_world/screens/game/game_screen.dart';
 
 WorldContent _content() => WorldContent.fromJson(
   jsonDecode(File('assets/content/prologue.json').readAsStringSync())

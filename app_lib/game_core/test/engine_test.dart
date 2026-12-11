@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:jinyong_world/core/engine.dart';
+import 'package:app_game_core/app_game_core.dart';
+import 'package:test/test.dart';
 
 Map<String, dynamic> readContentJson() =>
-    jsonDecode(File('assets/content/prologue.json').readAsStringSync())
+    jsonDecode(File('test/fixtures/prologue.json').readAsStringSync())
         as Map<String, dynamic>;
 
 void main() {

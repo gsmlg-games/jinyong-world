@@ -1,0 +1,13 @@
+name: app_game_core
+description: Deterministic, platform-independent rules for Jinyong World.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+
+resolution: workspace
+
+dev_dependencies:
+  test: any
+  flutter_lints: 6.0.0

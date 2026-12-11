@@ -10,7 +10,7 @@
 
 | 维度 | 当前要求 |
 | --- | --- |
-| 技术 | Flutter + Flame，规则使用 Dart |
+| 技术 | Flutter + Flame，规则使用 Dart；根应用与分类子包组成 Melos 工作区 |
 | 运行方式 | 纯本地单机，运行时不依赖大模型或服务器 |
 | 大地图 | 保留大地图，通过点选可访问地点直接移动 |
 | 地点场景 | 到达地点后进入场景，点选可访问事件或人物进行访问 |
@@ -66,15 +66,18 @@
 
 ## 5. 架构边界
 
-| 层次 | 职责 | 边界 |
+| 层次 | 路径／包 | 职责与边界 |
 | --- | --- | --- |
-| 声明式内容 | 地点、事件、选择、战斗与引用关系 | 描述规则输入，不直接执行副作用 |
-| 纯 Dart 内核 | 条件求值、动作验证、状态归约、自动战斗 | 不依赖 Flutter、Flame、网络或存储 |
-| 应用与基础设施 | 内容加载、本地存档、状态通知 | 负责副作用，不另写一套游戏规则 |
-| Flame | 大地图、场景和视觉演出 | 读取状态并提交动作 |
-| Flutter | 对话、菜单、配置、进度和可访问性界面 | 不直接修改规则状态 |
+| 声明式内容 | 根 `assets/content/` | 地点、事件、选择、战斗与引用关系；描述规则输入 |
+| 纯 Dart 内核 | `app_lib/game_core/` · `app_game_core` | 条件求值、动作验证、状态归约和自动战斗；不依赖 Flutter、Flame、网络或存储 |
+| 本地存档 | `app_lib/game_storage/` · `app_game_storage` | 存档编码、校验与持久化；依赖内核，不另写游戏规则 |
+| Flame 展示 | `app_lib/game_engine/` · `app_game_engine` | 大地图与点选输入；读取状态并提交动作 |
+| 共享 Flutter 界面 | `app_widget/game/` · `app_game_widget` | 战报对话框等可复用展示；不直接修改规则状态 |
+| 根应用 | `lib/main.dart`、`lib/app.dart`、`lib/bootstrap.dart`、`lib/screens/game/` | 启动、内容加载、主题、依赖装配与页面交互 |
 
-初始化采用单个 Flutter 应用内的目录分层。规则代码保持独立依赖边界，是否拆成独立 Dart package 待复用需求出现后决定。
+目录结构按 `gsmlg-app/flutter-app-template` 对齐为 Melos 8.10.0 + Dart Pub workspace，主应用仍位于仓库根。根 `pubspec.yaml` 管理包列表和 Melos 命令，子包独立声明依赖；规则包保持纯 Dart。`app_bloc/`、`app_form/`、`app_plugin/` 仅预留分类说明，不要求引入对应框架。具体依赖方向、添加包方法和旧路径映射见 [workspace.md](workspace.md)。
+
+此次拆包保持点选探索、自动战斗、Web 入口及数据契约。运行时内容仍为 `assets/content/prologue.json`；本地存档键仍为 `jinyong_world.save.v1`。核心测试使用包内固定夹具，根应用测试使用实际内容资产，两者分别验证规则稳定性和应用流程。
 
 ### 5.1 状态与确定性
 

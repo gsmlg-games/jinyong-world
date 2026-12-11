@@ -8,6 +8,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import unicodedata
 import urllib.request
@@ -27,6 +28,64 @@ SOURCE_URL = (
     f"https://raw.githubusercontent.com/google/fonts/{SOURCE_COMMIT}/"
     "ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
 )
+PACKAGE_GROUPS = ("app_lib", "app_widget", "app_bloc", "app_form", "app_plugin")
+GENERATED_DIRECTORIES = {
+    ".dart_tool",
+    ".fvm",
+    ".git",
+    ".pub-cache",
+    ".symlinks",
+    "build",
+    "ephemeral",
+    "node_modules",
+}
+
+
+def collect_source_files(project_root: Path) -> list[Path]:
+    """Collect root and workspace package libraries, never generated copies."""
+    library_roots = [project_root / "lib"]
+    for group_name in PACKAGE_GROUPS:
+        group = project_root / group_name
+        if not group.is_dir() or group.is_symlink():
+            continue
+        for current, directories, files in os.walk(group):
+            directories[:] = sorted(
+                name
+                for name in directories
+                if name not in GENERATED_DIRECTORIES
+                and not (Path(current) / name).is_symlink()
+            )
+            if (
+                "pubspec.yaml" in files
+                and not (Path(current) / "pubspec.yaml").is_symlink()
+            ):
+                library_roots.append(Path(current) / "lib")
+    source_files = []
+    for library_root in library_roots:
+        if not library_root.is_dir() or library_root.is_symlink():
+            continue
+        for current, directories, files in os.walk(library_root):
+            directories[:] = sorted(
+                name
+                for name in directories
+                if name not in GENERATED_DIRECTORIES
+                and not (Path(current) / name).is_symlink()
+            )
+            source_files.extend(
+                Path(current) / name
+                for name in sorted(files)
+                if name.endswith(".dart") and not (Path(current) / name).is_symlink()
+            )
+    return sorted(set(source_files)) + [project_root / "assets/content/prologue.json"]
+
+
+def required_codepoints(source_files: list[Path]) -> set[int]:
+    return {
+        ord(character)
+        for path in source_files
+        for character in path.read_text(encoding="utf-8")
+        if not unicodedata.category(character).startswith("C")
+    }
 
 
 def read_verified_blob(local_path: Path | None, blob: str, sha256: str) -> bytes:
@@ -49,15 +108,8 @@ def read_verified_blob(local_path: Path | None, blob: str, sha256: str) -> bytes
 def build(source_path: Path | None, license_path: Path | None) -> None:
     output_dir = Path(__file__).resolve().parent
     project_root = output_dir.parents[1]
-    source_files = sorted((project_root / "lib").rglob("*.dart")) + [
-        project_root / "assets/content/prologue.json"
-    ]
-    required = {
-        ord(character)
-        for path in source_files
-        for character in path.read_text(encoding="utf-8")
-        if not unicodedata.category(character).startswith("C")
-    }
+    source_files = collect_source_files(project_root)
+    required = required_codepoints(source_files)
     supplemental = (
         set(range(0x20, 0x7F))
         | set(range(0x3000, 0x3040))

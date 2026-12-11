@@ -26,24 +26,29 @@
 
 开发基线为 **Flutter 3.50.0 / Dart 3.14.0 / Flame 1.38.2**，Flutter 版本记录在 `.flutter-version`。先运行 `flutter doctor` 检查环境。当前提供 Web 入口，Android、iOS、桌面原生 runner 与平台适配后续补齐。
 
+项目采用与 `gsmlg-app/flutter-app-template` 相同的根应用与分类子包结构，使用 **Melos 8.10.0 + Dart Pub workspace**。在仓库根目录运行：
+
 ```sh
-flutter pub get
+dart run melos run prepare
 flutter run -d chrome
 ```
 
-基础检查：
+`prepare` 依次安装工作区依赖、检查工作区结构并校验运行时内容。只需安装依赖时可运行 `dart run melos bootstrap`。
+
+统一检查与构建：
 
 ```sh
-dart format --output=none --set-exit-if-changed lib test tool
-flutter analyze
-flutter test
-dart run tool/validate_content.dart
-flutter build web --release --no-web-resources-cdn
+dart run melos run format-check
+dart run melos run analyze
+dart run melos run test
+dart run melos run validate-content
+dart run melos run verify-workspace
+dart run melos run build:web
 ```
 
-依赖版本以仓库中的 `pubspec.yaml` 和 `pubspec.lock` 为准。构建产物位于 `build/web/`。
+依赖版本以根 `pubspec.yaml` 和唯一的根 `pubspec.lock` 为准。Melos 配置内嵌根 `pubspec.yaml`，根应用也参与分析和测试。`build:web` 使用 release 构建并包含本地渲染器资源，产物位于 `build/web/`。
 
-GitHub Actions 会执行内容校验、静态分析、行为测试和 Web 构建，并保存可下载的构建产物。CI 从固定 Flutter 标签安装 SDK；在自动化环境使用 `CI=true`。
+GitHub Actions 使用这些工作区命令执行结构与内容校验、格式检查、静态分析、行为测试和 Web 构建，并保存可下载的构建产物。CI 从固定 Flutter 标签安装 SDK；在自动化环境使用 `CI=true`。各次提交的实际验证结果以 CI 记录为准。
 
 原型随包提供覆盖当前中文内容的字体子集，Web 构建使用本地渲染器资源。新增文字时按 [字体说明](docs/font-assets.md) 更新子集。Web 仍需通过本地或静态 HTTP 服务加载；当前未实现离线安装／PWA 缓存。
 
@@ -51,20 +56,25 @@ GitHub Actions 会执行内容校验、静态分析、行为测试和 Web 构建
 
 | 路径 | 职责 |
 | --- | --- |
-| `lib/core/` | 纯 Dart 内容模型、条件判断、状态归约和自动战斗 |
-| `lib/game/` | Flame 大地图绘制与点选输入；更多场景演出后续扩展 |
-| `lib/ui/` | Flutter 对话、选择、配置与信息界面 |
-| `lib/infrastructure/` | 内容加载、本地存档等副作用边界 |
+| `lib/main.dart`、`lib/app.dart` | 根 Flutter 应用启动、主题与依赖装配 |
+| `lib/bootstrap.dart`、`lib/screens/game/` | 加载应用内容、组合地图与事件页面 |
+| `app_lib/game_core/` | `app_game_core`：纯 Dart 内容模型、状态归约和确定性自动战斗 |
+| `app_lib/game_storage/` | `app_game_storage`：存档编码与本地持久化 |
+| `app_lib/game_engine/` | `app_game_engine`：Flame 大地图绘制与点选输入 |
+| `app_widget/game/` | `app_game_widget`：战报对话框等可复用 Flutter 界面 |
+| `app_bloc/`、`app_form/`、`app_plugin/` | 与模板一致的分类预留；当前仅有说明，未创建包 |
 | `assets/content/` | 声明式样本内容 |
-| `test/core/` | 规则与确定性行为的关键测试 |
-| `tool/` | 内容校验等开发工具 |
+| `app_lib/game_core/test/` | 纯 Dart 规则测试与固定测试夹具 |
+| `test/` | 使用实际应用内容的完整交互流程测试 |
+| `tool/` | 内容与工作区结构校验等开发工具 |
 | `docs/` | 设计、接口约定和后续开发范围 |
 
-UI 和 Flame 组件向内核提交动作，再根据返回状态展示结果；它们不直接改变规则状态。战斗计算与战报播放分离，播放速度不影响结算结果。
+UI 和 Flame 组件向内核提交动作，再根据返回状态展示结果；它们不直接改变规则状态。战斗计算与战报播放分离，播放速度不影响结算结果。应用继续从 `assets/content/prologue.json` 加载内容，使用 `jinyong_world.save.v1` 读写存档；目录拆分不改变这些兼容性约定。
 
 ## 设计与开发
 
 - [当前设计与范围](docs/design.md)：已确认玩法、架构边界和待定内容。
+- [Melos 工作区](docs/workspace.md)：模板对齐、依赖方向、迁移对照和新增包步骤。
 - [开发路线图](docs/roadmap.md)：分阶段目标与验收条件。
 - [原始设计总纲](docs/original-design.md)：原附件的完整原文，供内容规划参考。
 - [内核接口](docs/core-api.md)：内容、状态、动作与自动战斗结果。

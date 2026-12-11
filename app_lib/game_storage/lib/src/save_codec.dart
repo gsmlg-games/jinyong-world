@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../core/engine.dart';
+import 'package:app_game_core/app_game_core.dart';
 
 const appSaveVersion = 1;
 

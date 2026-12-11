@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:jinyong_world/core/engine.dart';
+import 'package:app_game_core/app_game_core.dart';
 
 void main(List<String> arguments) {
   if (arguments.length > 1) {

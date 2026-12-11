@@ -1,6 +1,8 @@
 # Prototype core API
 
-Import `package:jinyong_world/core/engine.dart`. The core has no Flutter or Flame imports.
+Import `package:app_game_core/app_game_core.dart`. The pure Dart package lives at `app_lib/game_core/` and has no Flutter, Flame, storage, or network dependency. Its implementation is under `lib/src/`; consumers use the public entry point.
+
+The root Flutter application composes this package with `app_game_storage`, `app_game_engine`, and `app_game_widget`. Package layout and dependency direction are documented in [workspace.md](workspace.md).
 
 ## Content and state
 
@@ -14,6 +16,8 @@ Import `package:jinyong_world/core/engine.dart`. The core has no Flutter or Flam
 - `GameState.initial(content, {int seed = 20261211})`.
 - State fields: `contentId`, `contentVersion`, `locationId`, `hp`, `maxHp`, `rngState`, `turn`, immutable `facts`, `completedEvents`, `books`.
 - `state.toJson()` and `GameState.fromJson(json, content: content)` support versioned save/restore. Invalid or incompatible saves throw `FormatException`.
+
+The root application's `lib/bootstrap.dart` reads `assets/content/prologue.json` and passes the decoded value to `WorldContent.fromJson`. The core parses and validates the provided data; it does not read assets or files itself.
 
 ## Read models
 
@@ -39,6 +43,23 @@ Import `package:jinyong_world/core/engine.dart`. The core has no Flutter or Flam
 - Each `BattleRound` has `number`, `playerDamage`, `enemyDamage`, `playerHp`, `enemyHp`, `text`.
 - The reducer completes the deterministic simulation immediately; the UI may play, accelerate, or skip its report. No per-round player action exists.
 - Tactic labels/descriptions are provided by `battleTacticLabel(tactic)` and `battleTacticDescription(tactic)`.
+
+## Application save boundary
+
+`app_lib/game_storage/` exposes `package:app_game_storage/app_game_storage.dart`. It provides the application save envelope and local persistence around the core's state serialization:
+
+- `encodeGameSave(state, tactic)` and `decodeGameSave(source, content)` preserve both rule state and the selected battle tactic.
+- The application envelope retains `appSaveVersion: 1`; `decodeGameSave` rejects unsupported envelopes or invalid tactics with `FormatException`.
+- `readLocalSave()` and `writeLocalSave(value)` use the existing key `jinyong_world.save.v1`.
+- The root application supplies persistence functions to the game screen; display packages do not write saves.
+
+Moving these APIs into packages does not change the save key, serialized schema, or content asset path.
+
+## Test boundaries
+
+The original ten rule tests live in `app_lib/game_core/test/engine_test.dart` and use the fixed fixture `test/fixtures/prologue.json` relative to that package. This fixture isolates rule behavior and is not shipped as runtime content. Root `test/` flow tests continue to exercise the actual application content at `assets/content/prologue.json`.
+
+Run `dart run melos run test:dart` for pure Dart packages and `dart run melos run test:flutter` for Flutter packages and the root app. Run `dart run melos run test` for both. The content validator independently checks the runtime JSON; a passing fixture test alone does not validate edited game content.
 
 ## Sample route
 

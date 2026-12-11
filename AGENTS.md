@@ -16,12 +16,26 @@
 
 ## 函数式内核与副作用边界
 
-- `lib/core/` 保持纯 Dart，不导入 Flutter、Flame、文件系统或网络库。
+- `app_lib/game_core/lib/` 保持纯 Dart，不导入 Flutter、Flame、文件系统或网络库。公开入口是 `package:app_game_core/app_game_core.dart`。
 - 使用不可变数据和纯函数处理条件、动作、战斗及状态归约。数据类可以承载值，不在其内部隐藏可变全局状态或服务依赖。
 - 输入由显式动作和状态构成；返回新状态、结果或可识别的拒绝原因。失败动作不得留下部分提交。
-- 内容加载、存档读写、时间获取等副作用放在 `lib/infrastructure/` 或明确的应用边界。
+- 根 `lib/bootstrap.dart` 加载应用的内容资产；`app_lib/game_storage/` 负责存档编码和本地持久化。时间获取等其他副作用也必须放在明确的应用边界。
 - Flutter 页面和 Flame 组件只提交动作、观察状态、播放演出，不直接改写人物、进度、奖励或 RNG 状态。
 - 保持实现规模与当前任务相称，优先小的可组合函数，避免提前建设通用框架。
+
+## Melos 工作区
+
+详细结构与迁移映射见 `docs/workspace.md`。工作区与 `gsmlg-app/flutter-app-template` 的根应用和分类包目录结构对齐。
+
+- 根目录保留 Flutter 应用：`lib/main.dart` 启动，`lib/app.dart` 装配，`lib/screens/game/` 承载应用页面；`assets/` 与 `web/` 仍由根应用管理。
+- `app_lib/game_core/` 为纯规则；`app_lib/game_storage/` 为本地存档；`app_lib/game_engine/` 为 Flame 展示；`app_widget/game/` 为可复用 Flutter 界面。
+- 根 `pubspec.yaml` 同时声明 Pub `workspace` 和 `melos` 配置，使用 Melos 8.10.0，并设置 `useRootAsPackage: true`；不另建 `melos.yaml`。
+- 子包使用 `resolution: workspace`；内部依赖使用包名和 `any`，由工作区统一解析。只提交根 `pubspec.lock`，不要在子包生成锁文件或依赖覆盖配置。
+- 跨包通过公开库入口依赖，不能导入其他包的 `lib/src/`。子包不能反向依赖根应用；规则包不能依赖存储和展示包。
+- `app_bloc/`、`app_form/`、`app_plugin/` 当前仅预留分类说明。不要为了填充目录创建空包或引入 BLoC、原生插件等额外框架。
+- 新增包时更新根 `workspace`、实际消费者的依赖和必要文档，然后运行工作区校验。包命令必须能从该包目录执行，不依赖仓库根作为当前目录。
+- `prepare` 仅进行 bootstrap、工作区结构校验和内容校验；没有代码生成需求时不引入 l10n 或 build_runner 步骤。
+- 保持游戏现有 Web 支持；不套用模板禁止 Web 的平台约束。
 
 ## 确定性与自动战斗
 
@@ -31,6 +45,7 @@
 - 战斗结果由规则计算，战报、动画、加速和跳过只影响呈现。
 - 已结算的事件和战斗奖励不得因重建 Widget、重播战报或重复提交而再次发放。
 - 存档包含格式版本与内容标识。遇到不支持的版本或不兼容内容要明确报告，不能静默解释成另一份进度。
+- 目录迁移保持本地存档键 `jinyong_world.save.v1`、应用存档格式版本和内容资产路径 `assets/content/prologue.json`。后续变更这些契约需明确兼容策略。
 
 ## 声明式内容
 
@@ -48,12 +63,16 @@
 可用的基础命令：
 
 ```sh
-dart format --output=none --set-exit-if-changed lib test tool
-flutter analyze
-flutter test
-flutter build web
+dart run melos run prepare
+dart run melos run format-check
+dart run melos run analyze
+dart run melos run test
+dart run melos run build:web
 ```
 
+- 可分别运行 `analyze:dart`、`analyze:flutter`、`test:dart`、`test:flutter`，或单独运行 `validate-content`、`verify-workspace`。自动化环境使用 `CI=true`。
+- 纯规则测试位于 `app_lib/game_core/test/`，使用固定的 `test/fixtures/prologue.json`；它不是运行时内容。根应用流程测试继续加载 `assets/content/prologue.json`，不能以固定夹具替代实际发布内容验证。
+- 新增中文界面或内容时按 `docs/font-assets.md` 更新字体子集，扫描范围包含根 `lib/` 和各分类目录下的子包 `lib/`。
 - 用有意义的行为测试验证改动，不添加只重复实现逻辑的测试。
 - 不通过禁用检查、吞掉错误或删除失败测试掩盖问题。
 - 工具链、网络或平台限制导致检查未运行时，准确记录限制、已完成检查和未验证范围。
