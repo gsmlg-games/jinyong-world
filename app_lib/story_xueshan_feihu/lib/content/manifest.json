@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "story.xueshan_feihu",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.xueshan_feihu",
+    "title": "雪山飞狐"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player",
+    "character.hu_fei"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

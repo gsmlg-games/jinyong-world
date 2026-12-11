@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.shediao_yingxiong_zhuan",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.shediao_yingxiong_zhuan",
+    "title": "射雕英雄传"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.xiake_xing",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.xiake_xing",
+    "title": "侠客行"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

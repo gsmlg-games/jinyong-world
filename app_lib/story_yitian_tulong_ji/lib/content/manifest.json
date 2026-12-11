@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.yitian_tulong_ji",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.yitian_tulong_ji",
+    "title": "倚天屠龙记"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

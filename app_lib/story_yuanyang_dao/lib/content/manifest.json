@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.yuanyang_dao",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.yuanyang_dao",
+    "title": "鸳鸯刀"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

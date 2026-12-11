@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "characters.main",
+  "contentVersion": 1,
+  "status": "draft",
+  "definitionsFile": "characters.json",
+  "designFile": "character-design.md"
+}

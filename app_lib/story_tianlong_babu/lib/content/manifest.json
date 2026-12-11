@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.tianlong_babu",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.tianlong_babu",
+    "title": "天龙八部"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

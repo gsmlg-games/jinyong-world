@@ -1,0 +1,12 @@
+name: app_story_yuanyang_dao
+description: Draft story design package for yuanyang_dao.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+
+resolution: workspace
+
+dev_dependencies:
+  flutter_lints: 6.0.0

@@ -13,6 +13,21 @@ workspace:
   - app_lib/game_storage
   - app_lib/game_engine
   - app_widget/game
+  - app_lib/game_characters
+  - app_lib/story_feihu_waizhuan
+  - app_lib/story_xueshan_feihu
+  - app_lib/story_liancheng_jue
+  - app_lib/story_tianlong_babu
+  - app_lib/story_shediao_yingxiong_zhuan
+  - app_lib/story_baima_xiao_xifeng
+  - app_lib/story_luding_ji
+  - app_lib/story_xiaoao_jianghu
+  - app_lib/story_shujian_enchou_lu
+  - app_lib/story_shendiao_xialv
+  - app_lib/story_xiake_xing
+  - app_lib/story_yitian_tulong_ji
+  - app_lib/story_bixue_jian
+  - app_lib/story_yuanyang_dao
 
 dependencies:
   flutter:
@@ -30,6 +45,21 @@ dev_dependencies:
   flutter_lints: 6.0.0
   melos: 8.10.0
   yaml: 3.1.4
+  app_game_characters: any
+  app_story_feihu_waizhuan: any
+  app_story_xueshan_feihu: any
+  app_story_liancheng_jue: any
+  app_story_tianlong_babu: any
+  app_story_shediao_yingxiong_zhuan: any
+  app_story_baima_xiao_xifeng: any
+  app_story_luding_ji: any
+  app_story_xiaoao_jianghu: any
+  app_story_shujian_enchou_lu: any
+  app_story_shendiao_xialv: any
+  app_story_xiake_xing: any
+  app_story_yitian_tulong_ji: any
+  app_story_bixue_jian: any
+  app_story_yuanyang_dao: any
 
 flutter:
   uses-material-design: true
@@ -57,12 +87,16 @@ melos:
         - dart run melos bootstrap
         - dart run melos run verify-workspace
         - dart run melos run validate-content
+        - dart run melos run validate-story-packages
     verify-workspace:
       run: dart run tool/verify_workspace.dart
       description: Check package registration, dependency boundaries, and the shared lockfile.
     validate-content:
       run: dart run tool/validate_content.dart
       description: Validate the application's bundled story data.
+    validate-story-packages:
+      run: dart run tool/validate_story_packages.dart
+      description: Validate draft story manifests, shared characters, and cross-story fact references.
     analyze:
       description: Analyze pure Dart packages and Flutter packages including the root app.
       steps:

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.shendiao_xialv",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.shendiao_xialv",
+    "title": "神雕侠侣"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

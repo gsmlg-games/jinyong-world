@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.bixue_jian",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.bixue_jian",
+    "title": "碧血剑"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

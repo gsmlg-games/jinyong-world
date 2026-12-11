@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.luding_ji",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.luding_ji",
+    "title": "鹿鼎记"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

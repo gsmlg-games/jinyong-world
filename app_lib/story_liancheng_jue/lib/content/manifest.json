@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.liancheng_jue",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.liancheng_jue",
+    "title": "连城诀"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

@@ -2,7 +2,7 @@
 
 基于 **Flutter + Flame** 的本地单机武侠 RPG：点选大地图上的地点，进入场景访问人物与事件，通过对话选择和自动战斗推进江湖故事。
 
-当前阶段为**项目初始化与交互原型**。十四天书、完整人物阵容、立绘和 Overlay 内容包是后续目标；原型使用少量样本事件验证玩法与架构。
+当前可运行内容是**序章交互原型**。内容创作已按十四条天书故事线和统一角色包组织；这些设计包处于 `draft`，完整剧情、角色设定、立绘和 Overlay 运行能力逐步补齐。
 
 ## 当前原型
 
@@ -14,6 +14,12 @@
 
 这是一段原创机制样本，用于验证交互与内核，尚未实现某一本天书的完整改编。
 
+## 故事与角色内容
+
+十四本天书各有一个 `app_lib/story_<slug>/` 内容包，保存本线清单、设计蓝图和引用声明。全部角色设计集中在 `app_lib/game_characters/`，故事通过稳定的角色 ID 引用人物。角色包已收录原设计明确的 54 个名录条目，含一个可选系统形象；具体人设、数值和资产仍需逐项完成。
+
+各线在同一世界中交织：地点与角色身份共享，本线进度私有，跨书影响通过公开成果和全局状态表达。当前新增包仅供开发期创作和校验，游戏仍加载序章内容。目录、包职责和后续接入契约见[故事包与角色包设计](docs/story-packages.md)。
+
 ## 已确认的玩法
 
 - 保留大地图；点选可访问地点后直接到达，不使用角色自由行走或格子寻路。
@@ -21,6 +27,7 @@
 - 战斗自动执行；玩家通过少量战前配置与剧情选择影响结果。
 - 纯本地单机，游戏运行不依赖服务器或大模型。
 - 剧情与角色采用声明式内容；规则内核使用不可变状态与纯函数归约。
+- 十四天书对应十四个故事内容包；角色定义统一管理，动态人物状态由全局规则状态保存。
 
 ## 开发运行
 
@@ -33,7 +40,7 @@ dart run melos run prepare
 flutter run -d chrome
 ```
 
-`prepare` 依次安装工作区依赖、检查工作区结构并校验运行时内容。只需安装依赖时可运行 `dart run melos bootstrap`。
+`prepare` 负责依赖安装，以及工作区结构、序章运行内容和故事包声明校验。只需安装依赖时可运行 `dart run melos bootstrap`。
 
 统一检查与构建：
 
@@ -42,6 +49,7 @@ dart run melos run format-check
 dart run melos run analyze
 dart run melos run test
 dart run melos run validate-content
+dart run melos run validate-story-packages
 dart run melos run verify-workspace
 dart run melos run build:web
 ```
@@ -62,6 +70,8 @@ GitHub Actions 使用这些工作区命令执行结构与内容校验、格式�
 | `app_lib/game_storage/` | `app_game_storage`：存档编码与本地持久化 |
 | `app_lib/game_engine/` | `app_game_engine`：Flame 大地图绘制与点选输入 |
 | `app_widget/game/` | `app_game_widget`：战报对话框等可复用 Flutter 界面 |
+| `app_lib/story_<slug>/` | 十四个 `app_story_<slug>` 故事创作包：清单、蓝图与引用声明 |
+| `app_lib/game_characters/` | `app_game_characters`：所有角色的统一名录与设计 |
 | `app_bloc/`、`app_form/`、`app_plugin/` | 与模板一致的分类预留；当前仅有说明，未创建包 |
 | `assets/content/` | 声明式样本内容 |
 | `app_lib/game_core/test/` | 纯 Dart 规则测试与固定测试夹具 |
@@ -71,10 +81,13 @@ GitHub Actions 使用这些工作区命令执行结构与内容校验、格式�
 
 UI 和 Flame 组件向内核提交动作，再根据返回状态展示结果；它们不直接改变规则状态。战斗计算与战报播放分离，播放速度不影响结算结果。应用继续从 `assets/content/prologue.json` 加载内容，使用 `jinyong_world.save.v1` 读写存档；目录拆分不改变这些兼容性约定。
 
+工作区共 20 个成员：根应用、4 个规则／基础设施／展示包、14 个故事包和 1 个角色包。新增内容包通过根开发依赖供校验工具使用，尚未自动打包为 Flutter 运行资源。
+
 ## 设计与开发
 
 - [当前设计与范围](docs/design.md)：已确认玩法、架构边界和待定内容。
 - [Melos 工作区](docs/workspace.md)：模板对齐、依赖方向、迁移对照和新增包步骤。
+- [故事包与角色包设计](docs/story-packages.md)：十四条故事线、角色唯一来源、共享状态与内容版本。
 - [开发路线图](docs/roadmap.md)：分阶段目标与验收条件。
 - [原始设计总纲](docs/original-design.md)：原附件的完整原文，供内容规划参考。
 - [内核接口](docs/core-api.md)：内容、状态、动作与自动战斗结果。

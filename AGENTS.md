@@ -12,6 +12,7 @@
 - 场景以可访问人物、设施和事件作为交互入口。
 - 战斗自动执行；普通攻防不要求玩家逐回合选择招式。
 - 游戏运行不依赖服务器、账号或大模型；AI 可以用于开发期内容生产。
+- 十四天书各有一个故事内容包；主角、队友、NPC 和 Boss 的静态设计全部集中在统一角色包。
 - 不把完整十四天书、全部角色或完整 Overlay 系统当作当前原型已经具备的能力。
 
 ## 函数式内核与副作用边界
@@ -29,12 +30,13 @@
 
 - 根目录保留 Flutter 应用：`lib/main.dart` 启动，`lib/app.dart` 装配，`lib/screens/game/` 承载应用页面；`assets/` 与 `web/` 仍由根应用管理。
 - `app_lib/game_core/` 为纯规则；`app_lib/game_storage/` 为本地存档；`app_lib/game_engine/` 为 Flame 展示；`app_widget/game/` 为可复用 Flutter 界面。
+- 十四个 `app_lib/story_<slug>/` 与 `app_lib/game_characters/` 是纯 Dart 内容创作包，连同根应用和原有四包共 20 个成员。公开入口提供包身份与 manifest URI，`lib/content/` 保存 JSON 和设计蓝图；详细契约见 `docs/story-packages.md`。
 - 根 `pubspec.yaml` 同时声明 Pub `workspace` 和 `melos` 配置，使用 Melos 8.10.0，并设置 `useRootAsPackage: true`；不另建 `melos.yaml`。
 - 子包使用 `resolution: workspace`；内部依赖使用包名和 `any`，由工作区统一解析。只提交根 `pubspec.lock`，不要在子包生成锁文件或依赖覆盖配置。
 - 跨包通过公开库入口依赖，不能导入其他包的 `lib/src/`。子包不能反向依赖根应用；规则包不能依赖存储和展示包。
 - `app_bloc/`、`app_form/`、`app_plugin/` 当前仅预留分类说明。不要为了填充目录创建空包或引入 BLoC、原生插件等额外框架。
 - 新增包时更新根 `workspace`、实际消费者的依赖和必要文档，然后运行工作区校验。包命令必须能从该包目录执行，不依赖仓库根作为当前目录。
-- `prepare` 仅进行 bootstrap、工作区结构校验和内容校验；没有代码生成需求时不引入 l10n 或 build_runner 步骤。
+- `prepare` 进行 bootstrap、工作区结构、序章内容和故事包声明校验；没有代码生成需求时不引入 l10n 或 build_runner 步骤。
 - 保持游戏现有 Web 支持；不套用模板禁止 Web 的平台约束。
 
 ## 确定性与自动战斗
@@ -54,6 +56,10 @@
 - 内核必须重新验证动作的访问条件，不能只依靠界面隐藏按钮。
 - 校验器应报告具体文件、实体或字段。不要把引用完整或图连通误报为所有状态下都可通关。
 - 共享人物和世界事实保持唯一来源，故事包的私有进度与跨故事事实分别组织。
+- 角色使用稳定的 `characterId`，全部静态人物设计归 `app_game_characters`。同一人物在不同故事中扮演敌人、NPC 或队友时不能复制角色定义。人物生死、好感、所在地和队伍状态属于未来全局运行状态，不写回设计包。
+- 每条故事线只拥有自己的私有进度。跨书影响通过显式公开事实与共享角色／世界状态表达，不互相导入剧情代码或直接修改另一条线的私有旗标。共享地点的身份和坐标由世界内容统一定义。
+- `draft` 清单与角色名录用于开发期创作和校验；它们尚未进入 Flutter 资源或运行装配。包注册成功、角色引用有效不能被描述为十四条故事已经可玩。
+- 接入首条真实故事时，需要显式完成内容装配、角色状态、事件数据、资源与字体覆盖、存档兼容以及行为验证；不要仅修改草稿状态就绕过这些工作。
 - `docs/original-design.md` 保持原文；设计调整写入当前设计或单独的决策记录。
 
 ## 验证与交付
@@ -70,7 +76,7 @@ dart run melos run test
 dart run melos run build:web
 ```
 
-- 可分别运行 `analyze:dart`、`analyze:flutter`、`test:dart`、`test:flutter`，或单独运行 `validate-content`、`verify-workspace`。自动化环境使用 `CI=true`。
+- 可分别运行 `analyze:dart`、`analyze:flutter`、`test:dart`、`test:flutter`，或单独运行 `validate-content`、`validate-story-packages`、`verify-workspace`。自动化环境使用 `CI=true`。
 - 纯规则测试位于 `app_lib/game_core/test/`，使用固定的 `test/fixtures/prologue.json`；它不是运行时内容。根应用流程测试继续加载 `assets/content/prologue.json`，不能以固定夹具替代实际发布内容验证。
 - 新增中文界面或内容时按 `docs/font-assets.md` 更新字体子集，扫描范围包含根 `lib/` 和各分类目录下的子包 `lib/`。
 - 用有意义的行为测试验证改动，不添加只重复实现逻辑的测试。

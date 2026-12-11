@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.shujian_enchou_lu",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.shujian_enchou_lu",
+    "title": "书剑恩仇录"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

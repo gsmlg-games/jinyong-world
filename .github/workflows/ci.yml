@@ -36,6 +36,8 @@ jobs:
         run: dart run melos run format-check
       - name: Validate bundled content
         run: dart run melos run validate-content
+      - name: Validate story package designs
+        run: dart run melos run validate-story-packages
       - name: Analyze
         run: dart run melos run analyze
       - name: Test

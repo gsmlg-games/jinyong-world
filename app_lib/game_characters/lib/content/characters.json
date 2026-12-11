@@ -1,0 +1,590 @@
+{
+  "characters": [
+    {
+      "id": "character.player",
+      "name": "查内姆",
+      "designStatus": "draft",
+      "roles": [
+        "protagonist"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.duan_yu",
+      "name": "段誉",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.xu_zhu",
+      "name": "虚竹",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.murong_fu",
+      "name": "慕容复",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.wang_yuyan",
+      "name": "王语嫣",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.a_zi",
+      "name": "阿紫",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.you_tanzhi",
+      "name": "游坦之",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.yue_laosan",
+      "name": "岳老三",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.xue_muhua",
+      "name": "薛慕华",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.linghu_chong",
+      "name": "令狐冲",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.lin_pingzhi",
+      "name": "林平之",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.tian_boguang",
+      "name": "田伯光",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.ping_yizhi",
+      "name": "平一指",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.lan_fenghuang",
+      "name": "蓝凤凰",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.yang_guo",
+      "name": "杨过",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.xiao_long_nv",
+      "name": "小龙女",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.cheng_ying",
+      "name": "程英",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.zhang_wuji",
+      "name": "张无忌",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.hu_qingniu",
+      "name": "胡青牛",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.wang_nangu",
+      "name": "王难姑",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.hu_fei",
+      "name": "胡斐",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.cheng_lingsu",
+      "name": "程灵素",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.ouyang_ke",
+      "name": "欧阳克",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.di_yun",
+      "name": "狄云",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.shi_potian",
+      "name": "石破天",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.yuan_chengzhi",
+      "name": "袁承志",
+      "designStatus": "draft",
+      "roles": [
+        "companion",
+        "npc"
+      ],
+      "assetPriority": "P0",
+      "optional": false
+    },
+    {
+      "id": "character.system_avatar",
+      "name": "系统 AI 虚拟形象",
+      "designStatus": "draft",
+      "roles": [
+        "system_avatar"
+      ],
+      "assetPriority": "P1",
+      "optional": true
+    },
+    {
+      "id": "character.wei_xiaobao",
+      "name": "韦小宝",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "merchant"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.zhang_sanfeng",
+      "name": "张三丰",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.guo_jing",
+      "name": "郭靖",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.huang_rong",
+      "name": "黄蓉",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.huang_yaoshi",
+      "name": "黄药师",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.hong_qigong",
+      "name": "洪七公",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.zhou_botong",
+      "name": "周伯通",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.qiao_feng",
+      "name": "乔峰",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.miao_renfeng",
+      "name": "苗人凤",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.qiu_chuji",
+      "name": "丘处机",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.xuan_ci",
+      "name": "玄慈",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.ouyang_feng",
+      "name": "欧阳锋",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.jinlun_fawang",
+      "name": "金轮法王",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.ren_woxing",
+      "name": "任我行",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.dongfang_bubai",
+      "name": "东方不败",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.yue_buqun",
+      "name": "岳不群",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.miejue_shitai",
+      "name": "灭绝师太",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.ding_chunqiu",
+      "name": "丁春秋",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.jiu_mozhi",
+      "name": "鸠摩智",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.qiu_qianren",
+      "name": "裘千仞",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.hong_antong",
+      "name": "洪安通",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.ren_yingying",
+      "name": "任盈盈",
+      "designStatus": "draft",
+      "roles": [
+        "npc"
+      ],
+      "assetPriority": "P2",
+      "optional": false
+    },
+    {
+      "id": "character.feng_qingyang",
+      "name": "风清扬",
+      "designStatus": "draft",
+      "roles": [
+        "npc"
+      ],
+      "assetPriority": "P2",
+      "optional": false
+    },
+    {
+      "id": "character.xie_xun",
+      "name": "谢逊",
+      "designStatus": "draft",
+      "roles": [
+        "npc"
+      ],
+      "assetPriority": "P2",
+      "optional": false
+    },
+    {
+      "id": "character.yideng_dashi",
+      "name": "一灯大师",
+      "designStatus": "draft",
+      "roles": [
+        "npc"
+      ],
+      "assetPriority": "P2",
+      "optional": false
+    },
+    {
+      "id": "character.zhou_zhiruo",
+      "name": "周芷若",
+      "designStatus": "draft",
+      "roles": [
+        "npc"
+      ],
+      "assetPriority": "P2",
+      "optional": false
+    },
+    {
+      "id": "character.zhao_min",
+      "name": "赵敏",
+      "designStatus": "draft",
+      "roles": [
+        "npc"
+      ],
+      "assetPriority": "P2",
+      "optional": false
+    }
+  ]
+}

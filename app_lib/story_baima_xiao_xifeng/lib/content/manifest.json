@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "story.baima_xiao_xifeng",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.baima_xiao_xifeng",
+    "title": "白马啸西风"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}

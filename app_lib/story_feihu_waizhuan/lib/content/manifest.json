@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "story.feihu_waizhuan",
+  "contentVersion": 1,
+  "status": "draft",
+  "book": {
+    "id": "book.feihu_waizhuan",
+    "title": "飞狐外传"
+  },
+  "characterCatalogId": "characters.main",
+  "characterIds": [
+    "character.player",
+    "character.hu_fei"
+  ],
+  "locationIds": [],
+  "privateFacts": [],
+  "publicFacts": [],
+  "requiredPublicFacts": [],
+  "designFile": "story-design.md"
+}
