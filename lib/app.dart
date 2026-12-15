@@ -3,7 +3,7 @@ import 'package:app_game_storage/app_game_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bootstrap.dart';
-import 'screens/game/game_screen.dart';
+import 'screens/game/journey_screen.dart';
 
 class JinyongWorldApp extends StatefulWidget {
   const JinyongWorldApp({super.key});
@@ -55,7 +55,7 @@ class _JinyongWorldAppState extends State<JinyongWorldApp> {
               body: Center(child: CircularProgressIndicator()),
             );
           }
-          return GameScreen(
+          return JourneyScreen(
             content: snapshot.requireData,
             readSave: readLocalSave,
             writeSave: writeLocalSave,

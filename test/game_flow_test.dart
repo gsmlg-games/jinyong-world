@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:app_game_core/app_game_core.dart';
 import 'package:app_game_engine/app_game_engine.dart';
 import 'package:app_game_storage/app_game_storage.dart';
-import 'package:jinyong_world/screens/game/game_screen.dart';
+import 'package:jinyong_world/screens/game/journey_screen.dart';
 
 WorldContent _content() => WorldContent.fromJson(
   jsonDecode(File('assets/content/prologue.json').readAsStringSync())
@@ -33,7 +33,7 @@ void main() {
       final content = _content();
       await tester.pumpWidget(
         MaterialApp(
-          home: GameScreen(
+          home: JourneyScreen(
             content: content,
             readSave: () async => save,
             writeSave: (value) async {
@@ -44,6 +44,10 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
+      await _tap(tester, find.text('新游戏'));
+      await _tap(tester, find.text('进入江湖'));
+      expect(decodeGameSave(save!, content).state.locationId, 'home');
+      await _tap(tester, find.text('出门游历'));
 
       final gameElement = tester.state(find.byType(GameWidget<JianghuMap>));
       tester.view.physicalSize = const Size(600, 900);
@@ -113,19 +117,24 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    String? save;
     await tester.pumpWidget(
       MaterialApp(
-        home: GameScreen(
+        home: JourneyScreen(
           content: _content(),
-          readSave: () async => '{broken json',
-          writeSave: (_) async {},
+          readSave: () async => save,
+          writeSave: (value) async => save = value,
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
+    await _tap(tester, find.text('新游戏'));
+    await _tap(tester, find.text('进入江湖'));
+    save = '{broken json';
     await _tap(tester, find.byTooltip('读取存档'));
     expect(find.textContaining('无法读取存档'), findsOneWidget);
+    await _tap(tester, find.text('出门游历'));
     await _tap(tester, find.byKey(const ValueKey('travel-village')));
     expect(find.byKey(const ValueKey('event-village_rumor')), findsOneWidget);
     expect(find.text('气血 40 / 40'), findsOneWidget);
@@ -133,4 +142,104 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets(
+    'mobile creation, wardrobe and continue preserve the protagonist',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      String? save;
+      final content = _content();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: JourneyScreen(
+            content: content,
+            readSave: () async => save,
+            writeSave: (value) async => save = value,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      await _tap(tester, find.text('新游戏'));
+      await tester.enterText(find.byType(TextField), '阿青');
+      await _tap(tester, find.text('女'));
+      await _tap(tester, find.text('医者'));
+      await _tap(tester, find.text('编辫'));
+      for (final color in [
+        '发色 · 霜白',
+        '肤色 · 麦色',
+        '外袍 · 烟紫',
+        '内衫 · 胭红',
+        '披巾 · 金黄',
+      ]) {
+        await _tap(tester, find.byTooltip(color));
+      }
+      await _tap(tester, find.text('进入江湖'));
+      final created = decodeGameSave(save!, content).state;
+      expect(created.locationId, 'home');
+      expect(
+        created.player.toJson(),
+        PlayerProfile(
+          name: '阿青',
+          gender: PlayerGender.female,
+          origin: PlayerOrigin.healer,
+          hairStyle: HairStyle.braided,
+          hairColor: 'silver',
+          skinColor: 'tan',
+          robeColor: 'purple',
+          innerColor: 'red',
+          sashColor: 'gold',
+        ).toJson(),
+      );
+      expect(find.text('阿青 · 竹溪小筑'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('event-home_letter')));
+      expect(find.textContaining('阿青女侠亲启'), findsOneWidget);
+      expect(find.textContaining('{charname}'), findsNothing);
+      await _tap(tester, find.text('收好密函，记下溪山村'));
+      await _tap(tester, find.text('整理衣装'));
+      expect(find.byType(TextField), findsNothing);
+      await _tap(tester, find.text('短发'));
+      for (final color in [
+        '发色 · 栗棕',
+        '肤色 · 古铜',
+        '外袍 · 湖蓝',
+        '内衫 · 米白',
+        '披巾 · 乌黑',
+      ]) {
+        await _tap(tester, find.byTooltip(color));
+      }
+      await _tap(tester, find.text('确认换装'));
+      await _tap(tester, find.byTooltip('保存并退出'));
+      final dressed = decodeGameSave(save!, content).state;
+      expect(
+        dressed.player.toJson(),
+        created.player
+            .copyWith(
+              hairStyle: HairStyle.short,
+              hairColor: 'brown',
+              skinColor: 'deep',
+              robeColor: 'blue',
+              innerColor: 'white',
+              sashColor: 'black',
+            )
+            .toJson(),
+      );
+      expect(dressed.turn, created.turn + 1);
+      expect(dressed.rngState, created.rngState);
+      expect(dressed.completedEvents, contains('home_letter'));
+
+      await _tap(tester, find.text('继续游戏'));
+      expect(find.text('阿青 · 竹溪小筑'), findsOneWidget);
+      expect(find.byKey(const ValueKey('event-home_letter')), findsNothing);
+      await _tap(tester, find.byTooltip('保存进度'));
+      expect(decodeGameSave(save!, content).state.toJson(), dressed.toJson());
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 }

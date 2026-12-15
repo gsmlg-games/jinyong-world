@@ -65,8 +65,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  shaders:
+    - shaders/portrait.frag
   assets:
     - assets/content/prologue.json
+    - assets/scenes/
+    - assets/player/
   fonts:
     - family: JianghuSans
       fonts:

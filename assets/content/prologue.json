@@ -2,7 +2,7 @@
   "id": "jianghu_prologue",
   "version": 1,
   "title": "江湖初行",
-  "startLocationId": "village",
+  "startLocationId": "home",
   "initialHp": 40,
   "facts": [
     "rumor_heard",
@@ -16,6 +16,13 @@
     {"id": "prototype_scroll", "title": "天书残卷 · 序章"}
   ],
   "locations": [
+    {
+      "id": "home",
+      "name": "竹溪小筑",
+      "description": "你的家。竹影落在窗纸上，溪水声从门外传来。书案上压着一封没有落款的信，卧榻还留着余温。出门沿溪而下，便是溪山村。",
+      "x": 0.20,
+      "y": 0.17
+    },
     {
       "id": "village",
       "name": "溪山村",
@@ -51,6 +58,38 @@
     }
   ],
   "events": [
+    {
+      "id": "home_letter",
+      "locationId": "home",
+      "title": "书案密函",
+      "text": "你从陌生的梦中醒来，书案上的信却清楚地写着你的名字。\n\n“{charname}{honorific}亲启：十四天书散落江湖，寻书亦是寻路。若有意一探，先到溪山村，问一问村口树下的老人。山高水长，愿你守住本心。”\n\n信纸翻到背面，一行微光缓缓浮现：天书收集系统已苏醒。窗外竹叶轻响，门外的江湖正等着你。",
+      "choices": [
+        {
+          "id": "read",
+          "text": "收好密函，记下溪山村",
+          "effects": {
+            "message": "你将密函收入怀中。第一条线索在溪山村，随时可以出门寻访。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "home_rest",
+      "locationId": "home",
+      "title": "卧榻小憩",
+      "text": "竹帘挡住了午后的日光。你在熟悉的卧榻上坐下，听着溪声调息。无论江湖走得多远，这里总有一处可以安心歇脚。",
+      "repeatable": true,
+      "choices": [
+        {
+          "id": "rest",
+          "text": "闭目调息，恢复气血",
+          "effects": {
+            "heal": 40,
+            "message": "一觉醒来，气息已平。竹溪小筑仍是你随时可以回来的家。"
+          }
+        }
+      ]
+    },
     {
       "id": "village_rumor",
       "locationId": "village",

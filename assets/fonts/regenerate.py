@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the bundled sample font from an immutable, verified Google Fonts blob."""
+"""Rebuild the offline UI and player-name font from a verified Google Fonts blob."""
 
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ SOURCE_URL = (
     "ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
 )
 PACKAGE_GROUPS = ("app_lib", "app_widget", "app_bloc", "app_form", "app_plugin")
+# This pinned font lacks U+9FF0..9FFF. Keep the player-name validator aligned.
+PLAYER_NAME_RANGES = ((0x30, 0x39), (0x41, 0x5A), (0x61, 0x7A), (0x4E00, 0x9FEF))
 GENERATED_DIRECTORIES = {
     ".dart_tool",
     ".fvm",
@@ -88,6 +90,23 @@ def required_codepoints(source_files: list[Path]) -> set[int]:
     }
 
 
+def codepoint_ranges(codepoints: set[int]) -> list[str]:
+    """Represent exact coverage compactly as inclusive Unicode ranges."""
+    ranges = []
+    ordered = sorted(codepoints)
+    if not ordered:
+        return ranges
+    start = end = ordered[0]
+    for codepoint in ordered[1:]:
+        if codepoint == end + 1:
+            end = codepoint
+        else:
+            ranges.append(f"U+{start:04X}..U+{end:04X}")
+            start = end = codepoint
+    ranges.append(f"U+{start:04X}..U+{end:04X}")
+    return ranges
+
+
 def read_verified_blob(local_path: Path | None, blob: str, sha256: str) -> bytes:
     if local_path is not None:
         data = local_path.read_bytes()
@@ -109,7 +128,13 @@ def build(source_path: Path | None, license_path: Path | None) -> None:
     output_dir = Path(__file__).resolve().parent
     project_root = output_dir.parents[1]
     source_files = collect_source_files(project_root)
-    required = required_codepoints(source_files)
+    source_required = required_codepoints(source_files)
+    player_name_required = {
+        codepoint
+        for start, end in PLAYER_NAME_RANGES
+        for codepoint in range(start, end + 1)
+    }
+    required = source_required | player_name_required
     supplemental = (
         set(range(0x20, 0x7F))
         | set(range(0x3000, 0x3040))
@@ -141,7 +166,7 @@ def build(source_path: Path | None, license_path: Path | None) -> None:
     renamed = {
         1: "JianghuSans",
         2: "Regular",
-        3: "JianghuSans-Regular;NotoSansSC;sample-subset",
+        3: "JianghuSans-Regular;NotoSansSC;offline-subset",
         4: "JianghuSans Regular",
         6: "JianghuSans-Regular",
         16: "JianghuSans",
@@ -174,8 +199,11 @@ def build(source_path: Path | None, license_path: Path | None) -> None:
         "licenseSha256": LICENSE_SHA256,
         "fontToolsVersion": fontTools.__version__,
         "sourceFiles": [str(path.relative_to(project_root)) for path in source_files],
+        "sourceRequiredCodepointCount": len(source_required),
+        "playerNameRanges": codepoint_ranges(player_name_required),
         "requiredCodepointCount": len(required),
-        "codepoints": [f"U+{cp:04X}" for cp in sorted(retained)],
+        "retainedCodepointCount": len(retained),
+        "codepointRanges": codepoint_ranges(retained),
         "glyphCount": len(rebuilt.getGlyphOrder()),
         "fileBytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),

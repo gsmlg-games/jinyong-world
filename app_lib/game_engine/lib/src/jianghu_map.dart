@@ -23,7 +23,7 @@ class JianghuMap extends FlameGame with TapCallbacks {
 
   Offset _point(Location location) {
     final side = math.min(46.0, size.x * 0.12);
-    final top = math.min(100.0, size.y * 0.28);
+    final top = size.y < 320 ? 10.0 : math.min(100.0, size.y * 0.28);
     final bottom = math.min(72.0, size.y * 0.22);
     return Offset(
       side + location.x * (size.x - side * 2),
@@ -88,14 +88,24 @@ class JianghuMap extends FlameGame with TapCallbacks {
         ..strokeWidth = 18
         ..color = const Color(0xff7ba59d).withValues(alpha: 0.35),
     );
-    _text(canvas, '江 湖 舆 图', const Offset(26, 22), 23, const Color(0xff294339));
-    _text(
-      canvas,
-      '点选地点 · 即刻前往',
-      const Offset(27, 56),
-      11,
-      const Color(0xff53685a),
-    );
+    // The app bar already labels the map. Leave room for the new home
+    // and village markers when playing on a short landscape screen.
+    if (size.y >= 320) {
+      _text(
+        canvas,
+        '江 湖 舆 图',
+        const Offset(26, 22),
+        23,
+        const Color(0xff294339),
+      );
+      _text(
+        canvas,
+        '点选地点 · 即刻前往',
+        const Offset(27, 56),
+        11,
+        const Color(0xff53685a),
+      );
+    }
 
     for (final location in content.locations) {
       final availability = locationAvailability(location, state);
@@ -129,7 +139,7 @@ class JianghuMap extends FlameGame with TapCallbacks {
         color,
         centered: true,
       );
-      if (current || locked) {
+      if ((current || locked) && size.y >= 240) {
         _text(
           canvas,
           current ? '所在之地' : '暂不可访问',

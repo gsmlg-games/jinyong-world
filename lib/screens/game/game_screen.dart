@@ -6,15 +6,24 @@ import 'package:app_game_engine/app_game_engine.dart';
 import 'package:app_game_storage/app_game_storage.dart';
 import 'package:app_game_widget/app_game_widget.dart';
 
+import '../player/player_screen.dart';
+import 'home_scene.dart';
+
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     required this.content,
+    required this.initialState,
+    required this.initialTactic,
+    required this.onExit,
     required this.readSave,
     required this.writeSave,
   });
 
   final WorldContent content;
+  final GameState initialState;
+  final BattleTactic initialTactic;
+  final VoidCallback onExit;
   final Future<String?> Function() readSave;
   final Future<void> Function(String) writeSave;
 
@@ -23,16 +32,46 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  late GameState _state = GameState.initial(widget.content);
+  late GameState _state = widget.initialState;
   late final JianghuMap _game = JianghuMap(
     content: widget.content,
     state: _state,
     onLocationTap: _travel,
   );
-  bool _mapVisible = true;
+  bool _mapVisible = false;
   bool _busy = false;
-  BattleTactic _tactic = BattleTactic.balanced;
-  String _lastMessage = '初入江湖，先到村落打听消息。';
+  late BattleTactic _tactic = widget.initialTactic;
+  late String _lastMessage = _state.locationId == 'home'
+      ? (_state.completedEvents.contains('home_letter')
+            ? '出门沿溪而下，便是溪山村。'
+            : '这是你在江湖中的家。书案上有一封写给你的密函。')
+      : '已读取存档，可以继续旅程。';
+
+  String _render(String text) => renderPlayerText(text, _state.player);
+
+  Future<void> _dress() async {
+    final player = await Navigator.of(context).push<PlayerProfile>(
+      MaterialPageRoute(
+        builder: (context) => PlayerScreen(
+          player: _state.player,
+          wardrobe: true,
+          onSubmit: (player) => Navigator.pop(context, player),
+          onCancel: () => Navigator.pop(context),
+        ),
+      ),
+    );
+    if (!mounted || player == null) return;
+    final transition = reduceGame(
+      _state,
+      ChangeAppearance(player),
+      widget.content,
+    );
+    setState(() {
+      _state = transition.state;
+      _game.state = _state;
+      _lastMessage = transition.message;
+    });
+  }
 
   void _notice(String message) {
     ScaffoldMessenger.of(context)
@@ -57,15 +96,21 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showMap() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => _mapVisible = true);
     _game.resumeEngine();
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool exit = false}) async {
     setState(() => _busy = true);
     try {
       await widget.writeSave(encodeGameSave(_state, _tactic));
-      if (mounted) _notice('当前进度已保存到本机。');
+      if (!mounted) return;
+      if (exit) {
+        widget.onExit();
+      } else {
+        _notice('当前进度已保存到本机。');
+      }
     } catch (_) {
       if (mounted) _notice('存档写入失败，请检查本机存储后重试。');
     } finally {
@@ -88,9 +133,13 @@ class _GameScreenState extends State<GameScreen> {
         _game.state = restored.state;
         _tactic = restored.tactic;
         _lastMessage = '已读取存档，可以继续旅程。';
-        _mapVisible = true;
+        _mapVisible = _state.locationId != 'home';
       });
-      _game.resumeEngine();
+      if (_mapVisible) {
+        _game.resumeEngine();
+      } else {
+        _game.pauseEngine();
+      }
       _notice('存档已读取。');
     } on FormatException catch (error) {
       if (mounted) _notice('无法读取存档：${error.message}');
@@ -110,7 +159,12 @@ class _GameScreenState extends State<GameScreen> {
     final choice = await showDialog<StoryChoice>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(event.title),
+        backgroundColor: const Color(0xff112f2e),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: Color(0xffb99760)),
+        ),
+        title: Text(_render(event.title)),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
@@ -118,7 +172,7 @@ class _GameScreenState extends State<GameScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(event.text, style: const TextStyle(height: 1.8)),
+                Text(_render(event.text), style: const TextStyle(height: 1.8)),
                 const SizedBox(height: 24),
                 for (final option in event.choices)
                   Padding(
@@ -131,8 +185,8 @@ class _GameScreenState extends State<GameScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
                           option.encounterId == null
-                              ? option.text
-                              : '${option.text} · 自动交锋',
+                              ? _render(option.text)
+                              : '${_render(option.text)} · 自动交锋',
                         ),
                       ),
                     ),
@@ -180,7 +234,13 @@ class _GameScreenState extends State<GameScreen> {
     );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('金庸群侠世界', style: TextStyle(letterSpacing: 2)),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            _mapVisible ? '江湖舆图' : '${_state.player.name} · ${location.name}',
+            style: const TextStyle(letterSpacing: 1, color: Color(0xffefd298)),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: '保存进度',
@@ -192,7 +252,11 @@ class _GameScreenState extends State<GameScreen> {
             onPressed: _busy ? null : _load,
             icon: const Icon(Icons.history),
           ),
-          const SizedBox(width: 12),
+          IconButton(
+            tooltip: '保存并退出',
+            onPressed: _busy ? null : () => _save(exit: true),
+            icon: const Icon(Icons.logout),
+          ),
         ],
       ),
       body: SafeArea(
@@ -201,10 +265,12 @@ class _GameScreenState extends State<GameScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
               child: Wrap(
+                alignment: WrapAlignment.center,
                 spacing: 18,
                 runSpacing: 8,
                 children: [
-                  Text('查内姆 · ${location.name}'),
+                  if (_mapVisible)
+                    Text('${_state.player.name} · ${location.name}'),
                   Text('气血 ${_state.hp} / ${_state.maxHp}'),
                   Text('天书 ${_state.books.length}'),
                   Text('江湖行动 ${_state.turn}'),
@@ -214,8 +280,24 @@ class _GameScreenState extends State<GameScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  Offstage(offstage: !_mapVisible, child: _mapView()),
-                  if (!_mapVisible) _sceneView(location),
+                  Offstage(
+                    offstage: !_mapVisible,
+                    child: TickerMode(enabled: _mapVisible, child: _mapView()),
+                  ),
+                  if (!_mapVisible)
+                    if (location.id == 'home')
+                      AbsorbPointer(
+                        absorbing: _busy,
+                        child: HomeScene(
+                          player: _state.player,
+                          events: eventsAtLocation(widget.content, _state),
+                          onVisit: _openEvent,
+                          onLeave: _showMap,
+                          onDress: _dress,
+                        ),
+                      )
+                    else
+                      _sceneView(location),
                 ],
               ),
             ),
@@ -224,7 +306,7 @@ class _GameScreenState extends State<GameScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               color: const Color(0xff071a1a),
               child: Text(
-                _lastMessage,
+                _render(_lastMessage),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -242,7 +324,9 @@ class _GameScreenState extends State<GameScreen> {
         child: GameWidget<JianghuMap>(game: _game),
       );
       final places = _places();
-      final wide = constraints.maxWidth >= 850;
+      final wide =
+          constraints.maxWidth >= 850 ||
+          (constraints.maxWidth >= 600 && constraints.maxHeight < 480);
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Flex(
@@ -266,7 +350,11 @@ class _GameScreenState extends State<GameScreen> {
       ),
       const Text('听闻新线索，就会发现新的去处。'),
       const SizedBox(height: 16),
-      for (final place in widget.content.locations)
+      // Show other destinations before the current scene on small screens.
+      for (final place in [
+        ...widget.content.locations.where((p) => p.id != _state.locationId),
+        widget.content.locationById(_state.locationId)!,
+      ])
         if (locationAvailability(place, _state) != Availability.hidden)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -388,7 +476,7 @@ class _GameScreenState extends State<GameScreen> {
                           ? Icons.lock_outline
                           : Icons.chat_bubble_outline,
                     ),
-                    title: Text(event.title),
+                    title: Text(_render(event.title)),
                     subtitle:
                         eventAvailability(event, _state) == Availability.locked
                         ? Text(event.lockedReason)

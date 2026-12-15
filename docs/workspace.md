@@ -16,25 +16,26 @@
 
 ## 当前成员与依赖方向
 
-工作区共 **20 个成员**：根应用、原有四个规则／基础设施／展示包，以及十四个故事创作包和一个统一角色包。十四包的完整映射见[故事包与角色包设计](story-packages.md)。
+工作区共 **21 个成员**，包括根应用、原有四个规则／基础设施／展示包、一个主角配置包、十四个故事创作包和一个统一角色设计包。十四包的完整映射见[故事包与角色包设计](story-packages.md)。
 
 | 路径 | 包名 | 职责 | 内部依赖 |
 | --- | --- | --- | --- |
-| 仓库根 | `jinyong_world` | 启动、主题、内容加载、依赖装配与应用页面 | 运行依赖以下四包；开发依赖十五个内容创作包 |
-| `app_lib/game_core/` | `app_game_core` | 内容模型、不可变状态、条件求值、动作归约、确定性战斗 | 无 |
+| 仓库根 | `jinyong_world` | 启动、主题、内容加载、依赖装配与应用页面 | 运行依赖五个规则／基础设施／展示／主角包；开发依赖十五个内容创作包 |
+| `app_lib/game_player/` | `app_game_player` | 不可变主角配置、创建选项、输入校验、称谓渲染与独立外观随机化 | 无 |
+| `app_lib/game_core/` | `app_game_core` | 内容模型、不可变状态、条件求值、动作归约、确定性战斗 | `app_game_player` |
 | `app_lib/game_storage/` | `app_game_storage` | 存档编码／解码、本地持久化 | `app_game_core` |
 | `app_lib/game_engine/` | `app_game_engine` | Flame 地图与点选展示 | `app_game_core` |
 | `app_widget/game/` | `app_game_widget` | 战报对话框等可复用 Flutter 界面 | `app_game_core` |
 | `app_lib/story_<slug>/`，共十四包 | `app_story_<slug>` | 各天书的草稿清单、设计蓝图和引用声明 | 无 Dart 运行时依赖；内容通过 ID 引用统一角色与公开事实 |
 | `app_lib/game_characters/` | `app_game_characters` | 全部人物的稳定身份、名录与静态设计 | 无 Dart 运行时依赖 |
 
-`app_game_core` 的运行时代码为纯 Dart；存档包、Flame 展示包和 Flutter 组件包可使用各自需要的平台依赖。根应用通过 `lib/main.dart` 启动，在 `lib/app.dart` 装配，在 `lib/bootstrap.dart` 加载根内容资产，在 `lib/screens/game/game_screen.dart` 组合交互页面。
+`app_game_core` 的运行时代码为纯 Dart；存档包、Flame 展示包和 Flutter 组件包可使用各自需要的平台依赖。根应用通过 `lib/main.dart` 启动，在 `lib/app.dart` 装配，在 `lib/bootstrap.dart` 加载根内容资产，在 `lib/screens/player/` 和 `lib/screens/game/` 组合主菜单、创建、只读角色浏览、地图与场景页面。主角配置包保持纯 Dart，Flutter 立绘展示与着色器加载由根应用负责。
 
-新增十五包同样保持纯 Dart。各包的 `lib/<package_name>.dart` 提供 `packageName`、`id`、`manifestUri` 三个定位字段，开发工具由公开入口解析 `lib/content/` 的 JSON 和设计资料。根 `dev_dependencies` 将这些包提供给创作校验工具；目前不在根应用加载链中，也不因加入 workspace 自动成为 Flutter 资源。
+十五个内容创作包同样保持纯 Dart。各包的 `lib/<package_name>.dart` 提供 `packageName`、`id`、`manifestUri` 三个定位字段，开发工具由公开入口解析 `lib/content/` 的 JSON 和设计资料。根 `dev_dependencies` 将这些包提供给创作校验工具；目前不在根应用加载链中，也不因加入 workspace 自动成为 Flutter 资源。
 
 子包不能依赖根 `jinyong_world`。跨包导入各包的公开入口，例如 `package:app_game_core/app_game_core.dart`，不越过入口导入另一个包的 `src/`。展示层只提交动作、观察状态和播放战报；持久化由根应用接入，规则包不承担副作用。
 
-故事之间通过内容中的稳定引用与公开事实交织，不互相导入剧情代码。角色静态设计只存在于 `app_game_characters`；生死、好感和队伍等动态状态在正式接入时由统一规则状态承载。
+故事之间通过内容中的稳定引用与公开事实交织，不互相导入剧情代码。角色静态设计统一归 `app_game_characters`。`app_game_player` 保存玩家的可选配置和校验，不新增另一份主角身份。`GameState.player` 保存每局选择，家中换装通过 `ChangeAppearance` 归约。生死、好感和队伍等完整动态状态仍待接入。
 
 `app_bloc/`、`app_form/`、`app_plugin/` 当前仅有 README，分别预留状态模块、表单组件和原生插件的分类空间。它们不是 workspace 成员，不要求为了目录一致引入 BLoC 或创建空包。
 
@@ -63,7 +64,7 @@
 
 ## 测试与内容来源
 
-规则包的十项既有测试放在 `app_lib/game_core/test/engine_test.dart`，使用该包的 `test/fixtures/prologue.json`。固定夹具验证访问条件、分支、确定性战斗、状态不变性和存档兼容等规则行为，不随每次剧情编辑自动替换。完成工作区 bootstrap 后，可以从核心包目录运行 `dart test`。
+规则包的既有测试放在 `app_lib/game_core/test/engine_test.dart`，使用该包的 `test/fixtures/prologue.json`。固定夹具验证访问条件、分支、确定性战斗、状态不变性和存档兼容等规则行为，不随每次剧情编辑自动替换。完成工作区 bootstrap 后，可以从核心包目录运行 `dart test`。
 
 根 `test/` 验证完整应用流程，继续加载 `assets/content/prologue.json` 中的实际内容；内容校验也检查这份发布资产。固定规则夹具不会在游戏中加载，不能代替运行时内容的验证。
 
@@ -78,8 +79,12 @@ Melos 的包命令从各包目录执行，测试和工具必须明确文件来�
 - 运行时内容路径为 `assets/content/prologue.json`，由根应用打包和加载。
 - 字体仍位于 `assets/fonts/`，由根应用注册并供 Flutter 和 Flame 共用。
 - 本地存档键为 `jinyong_world.save.v1`，应用存档信封版本 `appSaveVersion` 保持 `1`；内部规则状态的格式和内容标识校验继续生效。
+- `GameState.player` 为可序列化主角资料。旧 v1 存档未提供该字段时采用默认主角并保留位置与进度，提供无效值时拒绝读取。
+- 序章内容版本保持 `jianghu_prologue` v1，新增 `home` 地点与家中事件，不删除或重命名既有 ID。新游戏从家中开始，旧存档仍恢复其保存地点。
 - 点选移动、访问条件、纯函数归约、自动战斗结算和战报播放语义保持一致。
 - 根 `web/` 和 Web release 构建继续作为当前可运行入口。
+
+主角图集 `assets/player/male.webp` 与 `female.webp` 各含 2×2 个透明半身像，对应四种发式。根 `shaders/portrait.frag` 对发色、肤色、外袍、内衫和披巾独立染色。静态美术设计与资源说明归统一角色蓝图，实际文件由根应用打包。
 
 字体扫描覆盖根 `lib/` 和五类子包的 `lib/`，包括嵌套插件包。规则测试夹具不属于字体输入，详见 [font-assets.md](font-assets.md)。
 
