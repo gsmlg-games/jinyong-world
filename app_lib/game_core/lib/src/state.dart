@@ -1,3 +1,5 @@
+import 'package:app_game_player/app_game_player.dart';
+
 import 'content.dart';
 
 const saveSchemaVersion = 1;
@@ -12,15 +14,21 @@ final class GameState {
     required this.hp,
     required this.maxHp,
     required this.rngState,
+    PlayerProfile? player,
     this.turn = 0,
     Set<String> facts = const {},
     Set<String> completedEvents = const {},
     Set<String> books = const {},
-  }) : facts = Set.unmodifiable(facts),
+  }) : player = player ?? PlayerProfile(),
+       facts = Set.unmodifiable(facts),
        completedEvents = Set.unmodifiable(completedEvents),
        books = Set.unmodifiable(books);
 
-  factory GameState.initial(WorldContent content, {int seed = 20261211}) {
+  factory GameState.initial(
+    WorldContent content, {
+    int seed = 20261211,
+    PlayerProfile? player,
+  }) {
     if (seed < 1 || seed >= rngModulus) {
       throw RangeError.range(seed, 1, rngModulus - 1, 'seed');
     }
@@ -31,6 +39,7 @@ final class GameState {
       hp: content.initialHp,
       maxHp: content.initialHp,
       rngState: seed,
+      player: player,
     );
   }
 
@@ -78,6 +87,14 @@ final class GameState {
       return values;
     }
 
+    PlayerProfile? player;
+    if (json.containsKey('player')) {
+      final value = json['player'];
+      if (value is! Map<String, dynamic>) {
+        throw const FormatException('主角资料格式无效');
+      }
+      player = PlayerProfile.fromJson(value);
+    }
     final state = GameState(
       contentId: content.id,
       contentVersion: content.version,
@@ -86,6 +103,7 @@ final class GameState {
       maxHp: maxHp,
       rngState: rngState,
       turn: turn,
+      player: player,
       facts: readSet('facts', content.declaredFacts),
       completedEvents: readSet(
         'completedEvents',
@@ -113,11 +131,13 @@ final class GameState {
   final int maxHp;
   final int rngState;
   final int turn;
+  final PlayerProfile player;
   final Set<String> facts;
   final Set<String> completedEvents;
   final Set<String> books;
 
   GameState copyWith({
+    PlayerProfile? player,
     String? locationId,
     int? hp,
     int? rngState,
@@ -133,6 +153,7 @@ final class GameState {
     maxHp: maxHp,
     rngState: rngState ?? this.rngState,
     turn: turn ?? this.turn,
+    player: player ?? this.player,
     facts: facts ?? this.facts,
     completedEvents: completedEvents ?? this.completedEvents,
     books: books ?? this.books,
@@ -147,6 +168,7 @@ final class GameState {
     'maxHp': maxHp,
     'rngState': rngState,
     'turn': turn,
+    'player': player.toJson(),
     'facts': facts.toList()..sort(),
     'completedEvents': completedEvents.toList()..sort(),
     'books': books.toList()..sort(),

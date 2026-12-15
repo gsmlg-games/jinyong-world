@@ -8,6 +8,9 @@ environment:
 
 resolution: workspace
 
+dependencies:
+  app_game_player: any
+
 dev_dependencies:
   test: any
   flutter_lints: 6.0.0

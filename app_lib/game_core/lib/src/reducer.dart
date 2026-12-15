@@ -1,3 +1,5 @@
+import 'package:app_game_player/app_game_player.dart';
+
 import 'combat.dart';
 import 'content.dart';
 import 'state.dart';
@@ -10,6 +12,12 @@ final class TravelTo extends GameAction {
   const TravelTo(this.locationId);
 
   final String locationId;
+}
+
+final class ChangeAppearance extends GameAction {
+  const ChangeAppearance(this.player);
+
+  final PlayerProfile player;
 }
 
 final class ChooseOption extends GameAction {
@@ -53,6 +61,18 @@ Transition reduceGame(
     return reject('存档与当前内容版本不匹配。');
   }
   switch (action) {
+    case ChangeAppearance(:final player):
+      if (state.locationId != 'home') return reject('请回到家中更换装束。');
+      if (player.name != state.player.name ||
+          player.gender != state.player.gender ||
+          player.origin != state.player.origin) {
+        return reject('更换装束不能改变姓名、性别或出身。');
+      }
+      return Transition(
+        state: state.copyWith(player: player),
+        accepted: true,
+        message: '装束已更换。',
+      );
     case TravelTo(:final locationId):
       final location = content.locationById(locationId);
       if (location == null) return reject('未知地点。');

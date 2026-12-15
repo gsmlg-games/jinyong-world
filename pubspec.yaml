@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - app_lib/game_core
+  - app_lib/game_player
   - app_lib/game_storage
   - app_lib/game_engine
   - app_widget/game
@@ -35,6 +36,7 @@ dependencies:
   flame: 1.38.2
   material_ui: 1.13.0
   app_game_core: any
+  app_game_player: any
   app_game_storage: any
   app_game_engine: any
   app_game_widget: any
