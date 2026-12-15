@@ -37,14 +37,16 @@
 
 ## 开发运行
 
-开发基线为 **Flutter 3.50.0 / Dart 3.14.0 / Flame 1.38.2**，Flutter 版本记录在 `.flutter-version`。先运行 `flutter doctor` 检查环境。当前提供 Web 入口，Android、iOS、桌面原生 runner 与平台适配后续补齐。
+开发基线为 **Flutter 3.50.0 / Dart 3.14.0 / Flame 1.38.2**，Flutter 版本记录在 `.flutter-version`。先运行 `flutter doctor` 检查环境。当前支持 Web 和 macOS。
 
 项目采用与 `gsmlg-app/flutter-app-template` 相同的根应用与分类子包结构，使用 **Melos 8.10.0 + Dart Pub workspace**。在仓库根目录运行：
 
 ```sh
 dart run melos run prepare
-flutter run -d chrome
+flutter run -d macos
 ```
+
+如需在 Chrome 中运行，使用 `flutter run -d chrome`。
 
 `prepare` 负责依赖安装，以及工作区结构、序章运行内容和故事包声明校验。只需安装依赖时可运行 `dart run melos bootstrap`。
 
