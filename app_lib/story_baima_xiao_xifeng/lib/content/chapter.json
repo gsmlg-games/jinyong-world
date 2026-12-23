@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "storyId": "story.baima_xiao_xifeng",
+  "keeperId": "character.sha_mingyue",
+  "title": "白马识途",
+  "locationId": "inn",
+  "text": "店外拴着一匹瘦白马，鞍上驮着整整两袋西边的黄沙。客人都笑马主人糊涂。{keeper}抓了一撮沙，忽然问道：“要是你一辈子回不了故乡，最想让它捎什么回来？”",
+  "branches": [
+    {
+      "id": "a",
+      "label": "替人捎信",
+      "clue": "溪山村有一户西来的移民，门楣上钉着半块马蹄铁。",
+      "locationId": "village",
+      "title": "檐下故乡",
+      "text": "老妪拔下门上的蹄铁，和鞍下的另一半严丝合缝。她把黄沙摊在院里，赤脚走了几圈，请你替她写封回信。",
+      "action": "写下今夜西风的声音",
+      "duel": false,
+      "outcome": "白马启程时只驮了一封信，信封里藏着两颗在异乡结出的枣。"
+    },
+    {
+      "id": "b",
+      "label": "寻回水脉",
+      "clue": "沙袋底下渗出水迹，断霞谷也有这样带盐的砂砾。",
+      "locationId": "valley",
+      "title": "听泉辨沙",
+      "text": "白马用蹄子刨着一截枯根。{keeper}甩出银索，探到根下有水。打通这眼泉，走西道的马队就能少驮两袋水，多带两袋粮。",
+      "action": "借银索牵开枯根",
+      "duel": false,
+      "outcome": "新泉淌了三天，白马才肯离开。旅人依照蹄印，在泉边凿出一只浅浅的马槽。"
+    }
+  ]
+}

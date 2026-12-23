@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.yitian_tulong_ji",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.yitian_tulong_ji",
@@ -9,11 +9,24 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.yan_zhaolin"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.shrine",
+    "location.village",
+    "location.valley"
+  ],
+  "privateFacts": [
+    "story.yitian_tulong_ji.a",
+    "story.yitian_tulong_ji.b",
+    "story.yitian_tulong_ji.bond"
+  ],
+  "publicFacts": [
+    "story.yitian_tulong_ji.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.shediao_yingxiong_zhuan.resolved"
+  ],
   "designFile": "story-design.md"
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.xiaoao_jianghu",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.xiaoao_jianghu",
@@ -9,11 +9,24 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.shen_tingxue"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.inn",
+    "location.village",
+    "location.shrine"
+  ],
+  "privateFacts": [
+    "story.xiaoao_jianghu.a",
+    "story.xiaoao_jianghu.b",
+    "story.xiaoao_jianghu.bond"
+  ],
+  "publicFacts": [
+    "story.xiaoao_jianghu.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.feihu_waizhuan.resolved"
+  ],
   "designFile": "story-design.md"
 }

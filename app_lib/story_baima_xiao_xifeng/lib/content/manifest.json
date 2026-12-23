@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.baima_xiao_xifeng",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.baima_xiao_xifeng",
@@ -9,11 +9,23 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.sha_mingyue"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.inn",
+    "location.village",
+    "location.valley"
+  ],
+  "privateFacts": [
+    "story.baima_xiao_xifeng.a",
+    "story.baima_xiao_xifeng.b"
+  ],
+  "publicFacts": [
+    "story.baima_xiao_xifeng.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.bixue_jian.resolved"
+  ],
   "designFile": "story-design.md"
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.feihu_waizhuan",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.feihu_waizhuan",
@@ -10,11 +10,24 @@
   "characterCatalogId": "characters.main",
   "characterIds": [
     "character.player",
-    "character.hu_fei"
+    "character.hu_fei",
+    "character.shen_tingxue"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.village",
+    "location.inn",
+    "location.valley"
+  ],
+  "privateFacts": [
+    "story.feihu_waizhuan.a",
+    "story.feihu_waizhuan.b",
+    "story.feihu_waizhuan.bond"
+  ],
+  "publicFacts": [
+    "story.feihu_waizhuan.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.xiaoao_jianghu.resolved"
+  ],
   "designFile": "story-design.md"
 }

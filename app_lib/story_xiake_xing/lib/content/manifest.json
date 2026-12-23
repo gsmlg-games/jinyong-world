@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.xiake_xing",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.xiake_xing",
@@ -9,11 +9,24 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.wen_chaosheng"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.inn",
+    "location.village",
+    "location.valley"
+  ],
+  "privateFacts": [
+    "story.xiake_xing.a",
+    "story.xiake_xing.b",
+    "story.xiake_xing.bond"
+  ],
+  "publicFacts": [
+    "story.xiake_xing.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.tianlong_babu.resolved"
+  ],
   "designFile": "story-design.md"
 }

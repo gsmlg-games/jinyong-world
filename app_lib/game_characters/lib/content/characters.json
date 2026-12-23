@@ -585,6 +585,83 @@
       ],
       "assetPriority": "P2",
       "optional": false
+    },
+    {
+      "id": "character.shen_tingxue",
+      "name": "沈听雪",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.gu_yanxing",
+      "name": "顾雁行",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.lu_qingdeng",
+      "name": "陆青灯",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.wen_chaosheng",
+      "name": "闻潮生",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.yan_zhaolin",
+      "name": "燕照林",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.sha_mingyue",
+      "name": "沙明月",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
+    },
+    {
+      "id": "character.tang_xiqiao",
+      "name": "唐溪桥",
+      "designStatus": "draft",
+      "roles": [
+        "npc",
+        "finale_candidate"
+      ],
+      "assetPriority": "P1",
+      "optional": false
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.shendiao_xialv",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.shendiao_xialv",
@@ -9,11 +9,23 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.lu_qingdeng"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.village",
+    "location.valley",
+    "location.inn"
+  ],
+  "privateFacts": [
+    "story.shendiao_xialv.a",
+    "story.shendiao_xialv.b"
+  ],
+  "publicFacts": [
+    "story.shendiao_xialv.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.liancheng_jue.resolved"
+  ],
   "designFile": "story-design.md"
 }

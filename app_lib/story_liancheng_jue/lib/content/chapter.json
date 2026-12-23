@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "storyId": "story.liancheng_jue",
+  "keeperId": "character.lu_qingdeng",
+  "title": "城砖有价",
+  "locationId": "valley",
+  "text": "一车古砖翻在谷底，砖上依次刻着金、银、珠、玉，拼起来像一份价值连城的藏宝诀。{keeper}却说：“还缺一块，最要紧的那块。”远处，寻宝人已把凿子举向旧城墙。",
+  "branches": [
+    {
+      "id": "a",
+      "label": "读出砖款",
+      "clue": "溪山村的磨盘下垫着一块同样的青砖，去看看背面。",
+      "locationId": "village",
+      "title": "小名满墙",
+      "text": "磨盘下那块砖刻着一个歪歪扭扭的“丫”字。看见它，村中老妪笑出了声。金儿、银哥、珠姐、玉郎，都是当年筑城人的小名。",
+      "action": "把小名一一拓下",
+      "duel": false,
+      "outcome": "拓本送到各家。寻宝人散了，倒有不少外乡人来认祖辈的笔迹。"
+    },
+    {
+      "id": "b",
+      "label": "抢救城壁",
+      "clue": "寻宝人正赶往山间古祠，那段旧墙敲起来像是空的。",
+      "locationId": "shrine",
+      "title": "一墙之隔",
+      "text": "{keeper}侧身护住墙心。墙后是蓄了三季雨水的旧渠，贸然下凿，全村的井都要遭殃。想凿一道泄水缝，得先让守墙人见识你的分寸。",
+      "action": "比试隔砖传劲",
+      "duel": true,
+      "outcome": "一线清泉流出旧渠，村里的枯井重新映出了月亮。"
+    }
+  ]
+}

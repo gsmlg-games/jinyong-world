@@ -40,13 +40,6 @@ dependencies:
   app_game_storage: any
   app_game_engine: any
   app_game_widget: any
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: 6.0.0
-  melos: 8.10.0
-  yaml: 3.1.4
   app_game_characters: any
   app_story_feihu_waizhuan: any
   app_story_xueshan_feihu: any
@@ -63,12 +56,50 @@ dev_dependencies:
   app_story_bixue_jian: any
   app_story_yuanyang_dao: any
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  melos: 8.10.0
+  yaml: 3.1.4
+
 flutter:
   uses-material-design: true
   shaders:
     - shaders/portrait.frag
   assets:
     - assets/content/prologue.json
+    - assets/content/finale.json
+    - packages/app_game_characters/content/manifest.json
+    - packages/app_game_characters/content/characters.json
+    - packages/app_story_feihu_waizhuan/content/manifest.json
+    - packages/app_story_feihu_waizhuan/content/chapter.json
+    - packages/app_story_xueshan_feihu/content/manifest.json
+    - packages/app_story_xueshan_feihu/content/chapter.json
+    - packages/app_story_liancheng_jue/content/manifest.json
+    - packages/app_story_liancheng_jue/content/chapter.json
+    - packages/app_story_tianlong_babu/content/manifest.json
+    - packages/app_story_tianlong_babu/content/chapter.json
+    - packages/app_story_shediao_yingxiong_zhuan/content/manifest.json
+    - packages/app_story_shediao_yingxiong_zhuan/content/chapter.json
+    - packages/app_story_baima_xiao_xifeng/content/manifest.json
+    - packages/app_story_baima_xiao_xifeng/content/chapter.json
+    - packages/app_story_luding_ji/content/manifest.json
+    - packages/app_story_luding_ji/content/chapter.json
+    - packages/app_story_xiaoao_jianghu/content/manifest.json
+    - packages/app_story_xiaoao_jianghu/content/chapter.json
+    - packages/app_story_shujian_enchou_lu/content/manifest.json
+    - packages/app_story_shujian_enchou_lu/content/chapter.json
+    - packages/app_story_shendiao_xialv/content/manifest.json
+    - packages/app_story_shendiao_xialv/content/chapter.json
+    - packages/app_story_xiake_xing/content/manifest.json
+    - packages/app_story_xiake_xing/content/chapter.json
+    - packages/app_story_yitian_tulong_ji/content/manifest.json
+    - packages/app_story_yitian_tulong_ji/content/chapter.json
+    - packages/app_story_bixue_jian/content/manifest.json
+    - packages/app_story_bixue_jian/content/chapter.json
+    - packages/app_story_yuanyang_dao/content/manifest.json
+    - packages/app_story_yuanyang_dao/content/chapter.json
     - assets/scenes/
     - assets/player/
   fonts:

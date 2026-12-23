@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sparring": {"enemyHp": 23, "enemyAttack": 5, "playerAttack": 11},
+  "duelAttack": 12,
+  "meleeAttack": 18,
+  "heroes": [
+    {"id": "character.shen_tingxue", "hp": 16, "attack": 4},
+    {"id": "character.gu_yanxing", "hp": 17, "attack": 4},
+    {"id": "character.lu_qingdeng", "hp": 18, "attack": 5},
+    {"id": "character.wen_chaosheng", "hp": 19, "attack": 5},
+    {"id": "character.yan_zhaolin", "hp": 20, "attack": 5},
+    {"id": "character.sha_mingyue", "hp": 21, "attack": 5},
+    {"id": "character.tang_xiqiao", "hp": 22, "attack": 6}
+  ],
+  "scenes": {
+    "tournament": {
+      "title": "武林大会",
+      "text": "第十四卷归位，夹页里落下一张红帖。华山绝顶，七面旗次第升起。你一路结识的守卷人依次上擂，只为问一句：带着这十四卷，你还能走多远？",
+      "action": "登擂迎战"
+    },
+    "departure": {
+      "title": "临行辞别",
+      "text": "最后一柄兵器落地。众人为你留了下山的路。回到竹溪小筑，桌上多了一张没有归期的船票。你把十四卷逐一放回书架，吹熄灯火，只携初入江湖的那封信出门。",
+      "action": "收拾行囊，前往渡口"
+    },
+    "showdown": {
+      "title": "独战天下",
+      "text": "渡船只等一炷香。山道上，七位守卷人携天下英雄的拜帖并肩而来。这一次无人依次登擂，七件兵器同出。{charname}{honorific}，接下这场送别之战！",
+      "action": "一人迎战群雄"
+    },
+    "ending": {
+      "title": "江湖再见",
+      "text": "七人收势，岸上响起一片喝彩。船离岸时，你拆开那封信，背面多了七行题字，落款却都是同一句：山高水长，后会有期。\n\n晨光落上窗台。你回到了自己的世界，手心里还留着一片竹叶。",
+      "action": "保存结局，返回主菜单"
+    }
+  }
+}

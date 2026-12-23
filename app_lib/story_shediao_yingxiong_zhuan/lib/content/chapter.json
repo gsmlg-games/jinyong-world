@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "storyId": "story.shediao_yingxiong_zhuan",
+  "keeperId": "character.yan_zhaolin",
+  "title": "折羽传烽",
+  "locationId": "village",
+  "text": "一只灰雕摔落在晒谷场，腿上绑着半截告急的红绢。村人争着去点烽火，{keeper}却从雕翅里摸出一枚旧箭镞。绢色尚新，箭伤却已结痂，这场仗究竟是哪一年的？",
+  "branches": [
+    {
+      "id": "a",
+      "label": "先救灰雕",
+      "clue": "去山间古祠找驯鹰人，红绢上系着他独有的结。",
+      "locationId": "shrine",
+      "title": "寻巢之信",
+      "text": "驯鹰人给灰雕松了绑。绢边原来缝着一根雏羽，浸湿后露出求援的针脚。一场山火烧断了巢枝，送信的人怕小雕撑不过今夜。",
+      "action": "借祠里的竹篮安新巢",
+      "duel": false,
+      "outcome": "暮色中，灰雕叼着第一条鱼落在竹篮边。村人把烽柴搭成了护巢的棚。"
+    },
+    {
+      "id": "b",
+      "label": "登高辨烽",
+      "clue": "断霞谷的瞭望台能看清整条山脊，快上去。",
+      "locationId": "valley",
+      "title": "一箭问路",
+      "text": "瞭望台上火光三明两暗，那是守山人遇险的讯号。{keeper}递来一支无镞箭。要用它把救命的细绳送到对岸，先得试过迎面这一阵横风。",
+      "action": "与守台人比试射绳",
+      "duel": true,
+      "outcome": "两崖间悬起长索。最后一个守山人过来时，怀里还揣着一窝雏雕。"
+    }
+  ]
+}

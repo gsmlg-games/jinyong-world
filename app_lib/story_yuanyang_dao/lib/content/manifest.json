@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.yuanyang_dao",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.yuanyang_dao",
@@ -9,11 +9,24 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.tang_xiqiao"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.village",
+    "location.inn",
+    "location.shrine"
+  ],
+  "privateFacts": [
+    "story.yuanyang_dao.a",
+    "story.yuanyang_dao.b",
+    "story.yuanyang_dao.bond"
+  ],
+  "publicFacts": [
+    "story.yuanyang_dao.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.luding_ji.resolved"
+  ],
   "designFile": "story-design.md"
 }

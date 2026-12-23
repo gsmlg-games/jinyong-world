@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "storyId": "story.feihu_waizhuan",
+  "keeperId": "character.shen_tingxue",
+  "title": "狐铃夜递",
+  "locationId": "village",
+  "text": "溪山村一夜落雪，药铺门前却多出一串火红的狐爪印。三户病家都收到了药，送药的学徒却被当作偷药贼绑了起来。{keeper}拾起一串缺了铜珠的脚铃。",
+  "branches": [
+    {
+      "id": "a",
+      "label": "核对药账",
+      "clue": "药铺的旧账簿寄存在听雨客栈，去找掌柜取回。",
+      "locationId": "inn",
+      "title": "油灯照账",
+      "text": "将账簿贴近油灯，厚纸里透出一行蝇头小字。每逢大雪，便从铺中拨药济人。上头还压着前任掌柜的指印。",
+      "action": "请掌柜当众读账",
+      "duel": false,
+      "outcome": "学徒洗清了冤屈。往后大雪封路，铺前就挂起一盏送药灯。"
+    },
+    {
+      "id": "b",
+      "label": "追查狐迹",
+      "clue": "断霞谷传来一阵熟悉的铃声。循声追去，雪上却没有足迹。",
+      "locationId": "valley",
+      "title": "雪上留痕",
+      "text": "{keeper}亮出一双刻了狐爪的木屐。“药是我出钱买的。那孩子怕赶不及，央我帮他送了两家。”想请这位夜行客作证，得先追上那串铃。",
+      "action": "试着截下脚铃",
+      "duel": true,
+      "outcome": "木屐和药钱收据一齐摆上公堂。绳子解开了，小学徒忙问最后一家的药凉了没有。"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.xueshan_feihu",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.xueshan_feihu",
@@ -10,11 +10,24 @@
   "characterCatalogId": "characters.main",
   "characterIds": [
     "character.player",
-    "character.hu_fei"
+    "character.hu_fei",
+    "character.gu_yanxing"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.inn",
+    "location.village",
+    "location.shrine"
+  ],
+  "privateFacts": [
+    "story.xueshan_feihu.a",
+    "story.xueshan_feihu.b",
+    "story.xueshan_feihu.bond"
+  ],
+  "publicFacts": [
+    "story.xueshan_feihu.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.shujian_enchou_lu.resolved"
+  ],
   "designFile": "story-design.md"
 }

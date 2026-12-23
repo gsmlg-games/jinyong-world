@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.shujian_enchou_lu",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.shujian_enchou_lu",
@@ -9,11 +9,24 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.gu_yanxing"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.valley",
+    "location.shrine",
+    "location.inn"
+  ],
+  "privateFacts": [
+    "story.shujian_enchou_lu.a",
+    "story.shujian_enchou_lu.b",
+    "story.shujian_enchou_lu.bond"
+  ],
+  "publicFacts": [
+    "story.shujian_enchou_lu.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.xueshan_feihu.resolved"
+  ],
   "designFile": "story-design.md"
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story.liancheng_jue",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "status": "draft",
   "book": {
     "id": "book.liancheng_jue",
@@ -9,11 +9,24 @@
   },
   "characterCatalogId": "characters.main",
   "characterIds": [
-    "character.player"
+    "character.player",
+    "character.lu_qingdeng"
   ],
-  "locationIds": [],
-  "privateFacts": [],
-  "publicFacts": [],
-  "requiredPublicFacts": [],
+  "locationIds": [
+    "location.valley",
+    "location.village",
+    "location.shrine"
+  ],
+  "privateFacts": [
+    "story.liancheng_jue.a",
+    "story.liancheng_jue.b",
+    "story.liancheng_jue.bond"
+  ],
+  "publicFacts": [
+    "story.liancheng_jue.resolved"
+  ],
+  "requiredPublicFacts": [
+    "story.shendiao_xialv.resolved"
+  ],
   "designFile": "story-design.md"
 }

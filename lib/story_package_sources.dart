@@ -25,7 +25,7 @@ import 'package:app_story_bixue_jian/app_story_bixue_jian.dart' as bixue_jian;
 import 'package:app_story_yuanyang_dao/app_story_yuanyang_dao.dart'
     as yuanyang_dao;
 
-/// Authoring inputs; these packages are not enabled runtime content.
+/// Shared registry for the application and the content checker.
 typedef ContentPackageSource = ({
   String packageName,
   String id,

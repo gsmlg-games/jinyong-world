@@ -3,7 +3,9 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'src/story_package_validation.dart';
-import 'story_package_sources.dart';
+
+import 'package:jinyong_world/story_package_sources.dart';
+import 'package:app_game_core/app_game_core.dart';
 
 Map<String, dynamic> readJson(Uri uri) {
   final value = jsonDecode(File.fromUri(uri).readAsStringSync());
@@ -69,10 +71,16 @@ Future<void> main() async {
     );
     localFile(characterUri, characterManifest['designFile'], '.md');
     final stories = <Map<String, dynamic>>[];
+    final chapters = <StorySource>[];
     for (final source in storyPackageSources) {
       final (uri, manifest) = await readManifest(source);
       localFile(uri, manifest['designFile'], '.md');
       stories.add(manifest);
+      chapters.add((
+        id: source.id,
+        manifest: manifest,
+        chapter: readJson(localFile(uri, 'chapter.json', '.json')),
+      ));
     }
     final errors = validateStoryPackageDesigns(
       characterManifest: characterManifest,
@@ -83,9 +91,18 @@ Future<void> main() async {
     final characterCount =
         (characterDefinitions['characters'] as List<dynamic>).length;
     stdout.writeln('Story designs OK: 14 stories; $characterCount characters.');
+    final root = Platform.script.resolve('../assets/content/');
+    final world = assembleCampaign(
+      prologue: WorldContent.fromJson(readJson(root.resolve('prologue.json'))),
+      characterManifest: characterManifest,
+      characterDefinitions: characterDefinitions,
+      sources: chapters,
+      finale: readJson(root.resolve('finale.json')),
+    );
     stdout.writeln(
-      'Draft declarations only. Playable events, location resolution, '
-      'and reachability are not validated by this command.',
+      'Campaign OK: ${world.events.length} events, '
+      '${world.campaign!.heroes.length} keepers. '
+      'References checked, not exhaustive reachability.',
     );
   } on FormatException catch (error) {
     stderr.writeln('Invalid story package design: ${error.message}');
