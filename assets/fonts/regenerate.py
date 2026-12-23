@@ -78,7 +78,14 @@ def collect_source_files(project_root: Path) -> list[Path]:
                 for name in sorted(files)
                 if name.endswith(".dart") and not (Path(current) / name).is_symlink()
             )
-    return sorted(set(source_files)) + [project_root / "assets/content/prologue.json"]
+    content = [
+        project_root / "assets/content/prologue.json",
+        project_root / "assets/content/finale.json",
+        project_root / "app_lib/game_characters/lib/content/characters.json",
+        *sorted(project_root.glob("app_lib/story_*/lib/content/manifest.json")),
+        *sorted(project_root.glob("app_lib/story_*/lib/content/chapter.json")),
+    ]
+    return sorted(set(source_files)) + content
 
 
 def required_codepoints(source_files: list[Path]) -> set[int]:

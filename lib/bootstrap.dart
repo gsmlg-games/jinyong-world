@@ -4,9 +4,44 @@ import 'dart:ui' as ui;
 import 'package:app_game_core/app_game_core.dart';
 import 'package:flutter/services.dart';
 
+import 'story_package_sources.dart';
+
 Future<WorldContent> loadBundledContent() async {
-  final source = await rootBundle.loadString('assets/content/prologue.json');
-  return WorldContent.fromJson(jsonDecode(source) as Map<String, dynamic>);
+  Future<Map<String, dynamic>> read(String path) async {
+    final raw = jsonDecode(await rootBundle.loadString(path));
+    if (raw is! Map<String, dynamic>) {
+      throw FormatException('$path: expected a JSON object');
+    }
+    return raw;
+  }
+
+  Future<Map<String, dynamic>> asset(
+    ContentPackageSource source,
+    String file,
+  ) => read('packages/${source.packageName}/content/$file.json');
+
+  final (prologue, characters, definitions, chapters, finale) = await (
+    read('assets/content/prologue.json'),
+    asset(characterPackageSource, 'manifest'),
+    asset(characterPackageSource, 'characters'),
+    Future.wait(
+      storyPackageSources.map((source) async {
+        final (manifest, chapter) = await (
+          asset(source, 'manifest'),
+          asset(source, 'chapter'),
+        ).wait;
+        return (id: source.id, manifest: manifest, chapter: chapter);
+      }),
+    ),
+    read('assets/content/finale.json'),
+  ).wait;
+  return assembleCampaign(
+    prologue: WorldContent.fromJson(prologue),
+    characterManifest: characters,
+    characterDefinitions: definitions,
+    sources: chapters,
+    finale: finale,
+  );
 }
 
 /// The two transparent sheets are shared by the editor, save preview and HUD.

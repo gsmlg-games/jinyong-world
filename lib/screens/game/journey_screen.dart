@@ -111,6 +111,17 @@ class _JourneyScreenState extends State<JourneyScreen> {
     }
   }
 
+  String? get _savedLocation {
+    final state = _journey?.state;
+    if (state == null) return null;
+    final campaign = widget.content.campaign;
+    final stage = campaign?.stageOf(state);
+    if (campaign != null && stage != null) {
+      return '终章 · ${campaign.scenes[stage]!.title}';
+    }
+    return widget.content.locationById(state.locationId)!.name;
+  }
+
   @override
   Widget build(BuildContext context) => switch (_page) {
     _Page.reading => const Scaffold(
@@ -147,9 +158,7 @@ class _JourneyScreenState extends State<JourneyScreen> {
     ),
     _Page.browse => PlayerScreen(
       player: _journey?.state.player ?? PlayerProfile(),
-      savedLocation: _journey == null
-          ? null
-          : widget.content.locationById(_journey!.state.locationId)!.name,
+      savedLocation: _savedLocation,
       browse: true,
       onSubmit: (_) => _readSlot(),
     ),

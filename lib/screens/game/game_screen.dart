@@ -7,6 +7,8 @@ import 'package:app_game_storage/app_game_storage.dart';
 import 'package:app_game_widget/app_game_widget.dart';
 
 import '../player/player_screen.dart';
+import '../story/finale_scene.dart';
+import '../story/story_atlas.dart';
 import 'home_scene.dart';
 
 class GameScreen extends StatefulWidget {
@@ -40,6 +42,7 @@ class _GameScreenState extends State<GameScreen> {
   );
   bool _mapVisible = false;
   bool _busy = false;
+  StoryEvent? _followUp;
   late BattleTactic _tactic = widget.initialTactic;
   late String _lastMessage = _state.locationId == 'home'
       ? (_state.completedEvents.contains('home_letter')
@@ -48,6 +51,68 @@ class _GameScreenState extends State<GameScreen> {
       : '已读取存档，可以继续旅程。';
 
   String _render(String text) => renderPlayerText(text, _state.player);
+
+  Future<void> _openAtlas() async {
+    if (_busy) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    if (_mapVisible) _game.pauseEngine();
+    final event = await Navigator.of(context).push<StoryEvent>(
+      MaterialPageRoute(
+        builder: (_) => StoryAtlas(content: widget.content, state: _state),
+      ),
+    );
+    if (!mounted) return;
+    if (_mapVisible) _game.resumeEngine();
+    if (event != null) await _visit(event);
+  }
+
+  Future<void> _visit(StoryEvent event) async {
+    if (_busy) return;
+    if (_state.locationId != event.locationId) {
+      _travel(event.locationId);
+      if (_state.locationId != event.locationId) return;
+    } else if (_mapVisible) {
+      setState(() => _mapVisible = false);
+      _game.pauseEngine();
+    }
+    await _openEvent(event);
+  }
+
+  Future<void> _advance(FinaleStage stage) async {
+    if (_busy) return;
+    if (stage == FinaleStage.ending) {
+      await _save(exit: true);
+      return;
+    }
+    final result = reduceGame(
+      _state,
+      AdvanceFinale(stage, tactic: _tactic),
+      widget.content,
+    );
+    if (!result.accepted) {
+      _notice(result.message);
+      return;
+    }
+    if (result.arena case final report?) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ArenaPlayback(
+          report: report,
+          player: _state.player,
+          maxHp: _state.maxHp,
+        ),
+      );
+      if (!mounted) return;
+    }
+    // Keep the previous HUD visible until playback ends so the new scene
+    // and remaining health cannot give away the outcome.
+    setState(() {
+      _state = result.state;
+      _game.state = _state;
+      _lastMessage = result.message;
+    });
+  }
 
   Future<void> _dress() async {
     final player = await Navigator.of(context).push<PlayerProfile>(
@@ -90,6 +155,7 @@ class _GameScreenState extends State<GameScreen> {
       _state = transition.state;
       _game.state = _state;
       _mapVisible = false;
+      _followUp = null;
       _lastMessage = transition.message;
     });
     _game.pauseEngine();
@@ -102,11 +168,15 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _save({bool exit = false}) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
       await widget.writeSave(encodeGameSave(_state, _tactic));
       if (!mounted) return;
       if (exit) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..removeCurrentSnackBar();
         widget.onExit();
       } else {
         _notice('当前进度已保存到本机。');
@@ -133,7 +203,10 @@ class _GameScreenState extends State<GameScreen> {
         _game.state = restored.state;
         _tactic = restored.tactic;
         _lastMessage = '已读取存档，可以继续旅程。';
-        _mapVisible = _state.locationId != 'home';
+        _followUp = null;
+        _mapVisible =
+            _state.locationId != 'home' &&
+            widget.content.campaign?.stageOf(_state) == null;
       });
       if (_mapVisible) {
         _game.resumeEngine();
@@ -156,51 +229,106 @@ class _GameScreenState extends State<GameScreen> {
       _notice(event.lockedReason);
       return;
     }
+    final campaign = widget.content.campaign;
+    final story = campaign?.storyForEvent(event.id);
+    final duel = event.choices.any((option) => option.encounterId != null);
     final choice = await showDialog<StoryChoice>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xff112f2e),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: Color(0xffb99760)),
-        ),
-        title: Text(_render(event.title)),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(_render(event.text), style: const TextStyle(height: 1.8)),
-                const SizedBox(height: 24),
-                for (final option in event.choices)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: OutlinedButton(
-                      onPressed: choiceAvailable(option, _state)
-                          ? () => Navigator.of(context).pop(option)
-                          : null,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          option.encounterId == null
-                              ? _render(option.text)
-                              : '${_render(option.text)} · 自动交锋',
+      builder: (context) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          backgroundColor: const Color(0xff112f2e),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: const BorderSide(color: Color(0xffb99760)),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (story != null)
+                Text(
+                  '《${story.title}》',
+                  style: const TextStyle(
+                    color: Color(0xffefd298),
+                    fontSize: 15,
+                  ),
+                ),
+              Text(_render(event.title)),
+            ],
+          ),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _render(event.text),
+                    style: const TextStyle(height: 1.8),
+                  ),
+                  if (story != null && event == story.opening) ...[
+                    const SizedBox(height: 16),
+                    const Text(
+                      '两条线索，择一追寻。',
+                      style: TextStyle(color: Color(0xffefd298)),
+                    ),
+                  ],
+                  if (duel && campaign != null) ...[
+                    const SizedBox(height: 14),
+                    Text('战前方针  ·  气血 ${_state.hp} / ${_state.maxHp}'),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final tactic in BattleTactic.values)
+                          ChoiceChip(
+                            label: Text(battleTacticLabel(tactic)),
+                            selected: _tactic == tactic,
+                            onSelected: (_) {
+                              setState(() => _tactic = tactic);
+                              refresh(() {});
+                            },
+                          ),
+                      ],
+                    ),
+                    if (story != null)
+                      Text(
+                        campaign.partnerOf(story).completed(_state)
+                            ? '${story.keeperName}认得你，可以免去切磋。'
+                            : '先获《${campaign.partnerOf(story).title}》可凭旧识免战。',
+                        style: const TextStyle(color: Color(0xff91cbbd)),
+                      ),
+                  ],
+                  const SizedBox(height: 24),
+                  for (final (index, option) in event.choices.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: OutlinedButton(
+                        onPressed: choiceAvailable(option, _state)
+                            ? () => Navigator.of(context).pop(option)
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            story != null && event == story.opening
+                                ? '${_render(option.text)} · ${widget.content.locationById(story.routes[index].locationId)!.name}'
+                                : option.encounterId == null
+                                ? _render(option.text)
+                                : '${_render(option.text)} · 自动交锋',
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('暂且离开'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('暂且离开'),
-          ),
-        ],
       ),
     );
     if (!mounted || choice == null) return;
@@ -213,22 +341,31 @@ class _GameScreenState extends State<GameScreen> {
       _notice(transition.message);
       return;
     }
-    setState(() {
-      _state = transition.state;
-      _game.state = _state;
-      _lastMessage = transition.message;
-    });
     if (transition.battle case final report?) {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (context) => BattleDialog(report: report),
       );
+      if (!mounted) return;
+    }
+    setState(() {
+      _state = transition.state;
+      _game.state = _state;
+      _lastMessage = transition.message;
+      _followUp = transition.battle?.won == false && campaign != null
+          ? widget.content.eventById('village_rest')
+          : story?.nextEvent(_state);
+    });
+    if (story != null && story.completed(_state)) {
+      _notice(transition.message);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final campaign = widget.content.campaign;
+    final stage = campaign?.stageOf(_state);
     final location = widget.content.locations.firstWhere(
       (item) => item.id == _state.locationId,
     );
@@ -237,7 +374,11 @@ class _GameScreenState extends State<GameScreen> {
         title: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            _mapVisible ? '江湖舆图' : '${_state.player.name} · ${location.name}',
+            stage != null
+                ? '终章 · ${_state.player.name}'
+                : _mapVisible
+                ? '江湖舆图'
+                : '${_state.player.name} · ${location.name}',
             style: const TextStyle(letterSpacing: 1, color: Color(0xffefd298)),
           ),
         ),
@@ -263,54 +404,109 @@ class _GameScreenState extends State<GameScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
               child: Wrap(
                 alignment: WrapAlignment.center,
-                spacing: 18,
-                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 2,
                 children: [
                   if (_mapVisible)
                     Text('${_state.player.name} · ${location.name}'),
                   Text('气血 ${_state.hp} / ${_state.maxHp}'),
-                  Text('天书 ${_state.books.length}'),
+                  if (campaign == null)
+                    Text('天书 ${_state.books.length}')
+                  else
+                    TextButton.icon(
+                      key: const ValueKey('open-atlas'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xffefd298),
+                        backgroundColor: const Color(0xff213c37),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: _busy ? null : _openAtlas,
+                      icon: const Icon(Icons.account_tree_outlined, size: 18),
+                      label: Text(
+                        '天书脉络  ${campaign.completedBooks(_state)} / 14',
+                      ),
+                    ),
                   Text('江湖行动 ${_state.turn}'),
                 ],
               ),
             ),
-            Expanded(
-              child: Stack(
-                children: [
-                  Offstage(
-                    offstage: !_mapVisible,
-                    child: TickerMode(enabled: _mapVisible, child: _mapView()),
+            if (stage != null && campaign != null)
+              Expanded(
+                child: AbsorbPointer(
+                  absorbing: _busy,
+                  child: FinaleScene(
+                    key: ValueKey(stage),
+                    stage: stage,
+                    state: _state,
+                    campaign: campaign,
+                    tactic: _tactic,
+                    onTactic: (tactic) => setState(() => _tactic = tactic),
+                    onAdvance: () => _advance(stage),
                   ),
-                  if (!_mapVisible)
-                    if (location.id == 'home')
-                      AbsorbPointer(
-                        absorbing: _busy,
-                        child: HomeScene(
-                          player: _state.player,
-                          events: eventsAtLocation(widget.content, _state),
-                          onVisit: _openEvent,
-                          onLeave: _showMap,
-                          onDress: _dress,
+                ),
+              )
+            else ...[
+              Expanded(
+                child: Stack(
+                  children: [
+                    Offstage(
+                      offstage: !_mapVisible,
+                      child: TickerMode(
+                        enabled: _mapVisible,
+                        child: _mapView(),
+                      ),
+                    ),
+                    if (!_mapVisible)
+                      if (location.id == 'home')
+                        AbsorbPointer(
+                          absorbing: _busy,
+                          child: HomeScene(
+                            player: _state.player,
+                            events: eventsAtLocation(widget.content, _state),
+                            onVisit: _openEvent,
+                            onLeave: _showMap,
+                            onDress: _dress,
+                          ),
+                        )
+                      else
+                        _sceneView(location),
+                  ],
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                color: const Color(0xff071a1a),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _render(_lastMessage),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (!_mapVisible && _followUp != null)
+                      TextButton(
+                        key: const ValueKey('follow-next'),
+                        onPressed: _busy ? null : () => _visit(_followUp!),
+                        child: Text(
+                          _followUp!.id == 'village_rest'
+                              ? '回村休整'
+                              : '前往${widget.content.locationById(_followUp!.locationId)!.name}',
                         ),
-                      )
-                    else
-                      _sceneView(location),
-                ],
+                      ),
+                  ],
+                ),
               ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              color: const Color(0xff071a1a),
-              child: Text(
-                _render(_lastMessage),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            ],
           ],
         ),
       ),
@@ -480,7 +676,7 @@ class _GameScreenState extends State<GameScreen> {
                     subtitle:
                         eventAvailability(event, _state) == Availability.locked
                         ? Text(event.lockedReason)
-                        : null,
+                        : _storyLabel(event),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: _busy ? null : () => _openEvent(event),
                   ),
@@ -489,13 +685,22 @@ class _GameScreenState extends State<GameScreen> {
             if (_state.books.isNotEmpty) ...[
               const SizedBox(height: 20),
               Text(
-                '已获天书：${_state.books.map((id) => widget.content.bookTitles[id] ?? id).join('、')}',
+                '已获书卷：${_state.books.map((id) => widget.content.bookTitles[id] ?? id).join('、')}',
                 style: const TextStyle(color: Color(0xffd7bc85)),
               ),
             ],
           ],
         ),
       ),
+    );
+  }
+
+  Widget? _storyLabel(StoryEvent event) {
+    final story = widget.content.campaign?.storyForEvent(event.id);
+    if (story == null) return null;
+    return Text(
+      '《${story.title}》 · ${story.keeperName} · ${event == story.opening ? '寻迹' : '收卷'}',
+      style: const TextStyle(color: Color(0xffd7bc85)),
     );
   }
 }
