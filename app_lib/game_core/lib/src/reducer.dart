@@ -1,5 +1,6 @@
 import 'package:app_game_player/app_game_player.dart';
 
+import 'arena.dart';
 import 'combat.dart';
 import 'content.dart';
 import 'state.dart';
@@ -32,18 +33,28 @@ final class ChooseOption extends GameAction {
   final BattleTactic tactic;
 }
 
+/// Naming the expected stage makes repeated taps and stale prompts harmless.
+final class AdvanceFinale extends GameAction {
+  const AdvanceFinale(this.stage, {this.tactic = BattleTactic.balanced});
+
+  final FinaleStage stage;
+  final BattleTactic tactic;
+}
+
 final class Transition {
   const Transition({
     required this.state,
     required this.accepted,
     required this.message,
     this.battle,
+    this.arena,
   });
 
   final GameState state;
   final bool accepted;
   final String message;
   final BattleReport? battle;
+  final ArenaReport? arena;
 }
 
 /// Validates and atomically applies one action. Invalid actions consume neither
@@ -56,11 +67,51 @@ Transition reduceGame(
   Transition reject(String message) =>
       Transition(state: state, accepted: false, message: message);
 
+  final campaign = content.campaign;
+  final versions = campaign?.versions ?? const <String, int>{};
   if (state.contentId != content.id ||
-      state.contentVersion != content.version) {
+      state.contentVersion != content.version ||
+      state.campaignVersions.length != versions.length ||
+      versions.entries.any(
+        (entry) => state.campaignVersions[entry.key] != entry.value,
+      )) {
     return reject('存档与当前内容版本不匹配。');
   }
+  final current = campaign?.stageOf(state);
+  if (current != null && action is! AdvanceFinale) {
+    return reject('天书已齐，请继续终章。');
+  }
   switch (action) {
+    case AdvanceFinale(:final stage, :final tactic):
+      if (campaign == null || stage != current || stage == FinaleStage.ending) {
+        return reject('终章尚未开启，或此段已经结束。');
+      }
+      ArenaReport? report;
+      if (stage != FinaleStage.departure) {
+        final melee = stage == FinaleStage.showdown;
+        report = simulateArena(
+          state,
+          campaign.heroes,
+          tactic,
+          melee: melee,
+          playerAttack: melee ? campaign.meleeAttack : campaign.duelAttack,
+        );
+      }
+      final won = report == null || report.won;
+      final next = state.copyWith(
+        turn: state.turn + 1,
+        hp: report != null && report.won ? report.remainingHp : state.maxHp,
+        rngState: report?.nextRngState,
+        facts: {...state.facts, if (won) finaleMilestones[stage]!},
+      );
+      return Transition(
+        state: next,
+        accepted: true,
+        arena: report,
+        message: won
+            ? campaign.scenes[campaign.stageOf(next)]!.title
+            : '此战惜败。已恢复气血，可调整方针再战。',
+      );
     case ChangeAppearance(:final player):
       if (state.locationId != 'home') return reject('请回到家中更换装束。');
       if (player.name != state.player.name ||
@@ -124,6 +175,11 @@ Transition reduceGame(
         books: {...next.books, ...effects.grantBooks},
         completedEvents: completed,
       );
+      // Winning the last volume starts the finale. The fragment never counts.
+      if (effects.grantBooks.isNotEmpty &&
+          campaign?.stageOf(next) == FinaleStage.tournament) {
+        next = next.copyWith(hp: next.maxHp);
+      }
       return Transition(
         state: next,
         accepted: true,

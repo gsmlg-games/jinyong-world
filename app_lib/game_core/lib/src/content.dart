@@ -1,3 +1,7 @@
+import 'arena.dart';
+
+part 'storyline.dart';
+
 /// An immutable, validated content pack. All runtime content is declarative.
 final class WorldContent {
   WorldContent({
@@ -11,6 +15,7 @@ final class WorldContent {
     required List<Location> locations,
     required List<StoryEvent> events,
     required List<Encounter> encounters,
+    this.campaign,
   }) : declaredFacts = Set.unmodifiable(declaredFacts),
        bookTitles = Map.unmodifiable(bookTitles),
        locations = List.unmodifiable(locations),
@@ -81,6 +86,7 @@ final class WorldContent {
   final List<Location> locations;
   final List<StoryEvent> events;
   final List<Encounter> encounters;
+  final Campaign? campaign;
 
   Location? locationById(String id) {
     for (final location in locations) {

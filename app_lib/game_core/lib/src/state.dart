@@ -2,6 +2,8 @@ import 'package:app_game_player/app_game_player.dart';
 
 import 'content.dart';
 
+part 'story_progress.dart';
+
 const saveSchemaVersion = 1;
 const rngModulus = 2147483647;
 
@@ -19,7 +21,9 @@ final class GameState {
     Set<String> facts = const {},
     Set<String> completedEvents = const {},
     Set<String> books = const {},
+    Map<String, int> campaignVersions = const {},
   }) : player = player ?? PlayerProfile(),
+       campaignVersions = Map.unmodifiable(campaignVersions),
        facts = Set.unmodifiable(facts),
        completedEvents = Set.unmodifiable(completedEvents),
        books = Set.unmodifiable(books);
@@ -35,6 +39,7 @@ final class GameState {
     return GameState(
       contentId: content.id,
       contentVersion: content.version,
+      campaignVersions: content.campaign?.versions ?? const {},
       locationId: content.startLocationId,
       hp: content.initialHp,
       maxHp: content.initialHp,
@@ -95,9 +100,21 @@ final class GameState {
       }
       player = PlayerProfile.fromJson(value);
     }
+    final versions = content.campaign?.versions ?? const <String, int>{};
+    if (json.containsKey('campaignVersions')) {
+      final saved = json['campaignVersions'];
+      if (saved is! Map<String, dynamic> ||
+          saved.length != versions.length ||
+          versions.entries.any(
+            (item) => saved[item.key] is! int || saved[item.key] != item.value,
+          )) {
+        throw const FormatException('天书故事、人物或终章版本与存档不兼容');
+      }
+    }
     final state = GameState(
       contentId: content.id,
       contentVersion: content.version,
+      campaignVersions: versions,
       locationId: locationId,
       hp: hp,
       maxHp: maxHp,
@@ -121,6 +138,13 @@ final class GameState {
         'Save location requirements are not satisfied',
       );
     }
+    if (content.campaign case final campaign?) {
+      _validateCampaignSave(
+        state,
+        campaign,
+        legacy: !json.containsKey('campaignVersions'),
+      );
+    }
     return state;
   }
 
@@ -135,6 +159,7 @@ final class GameState {
   final Set<String> facts;
   final Set<String> completedEvents;
   final Set<String> books;
+  final Map<String, int> campaignVersions;
 
   GameState copyWith({
     PlayerProfile? player,
@@ -148,6 +173,7 @@ final class GameState {
   }) => GameState(
     contentId: contentId,
     contentVersion: contentVersion,
+    campaignVersions: campaignVersions,
     locationId: locationId ?? this.locationId,
     hp: hp ?? this.hp,
     maxHp: maxHp,
@@ -163,6 +189,7 @@ final class GameState {
     'schemaVersion': saveSchemaVersion,
     'contentId': contentId,
     'contentVersion': contentVersion,
+    if (campaignVersions.isNotEmpty) 'campaignVersions': campaignVersions,
     'locationId': locationId,
     'hp': hp,
     'maxHp': maxHp,

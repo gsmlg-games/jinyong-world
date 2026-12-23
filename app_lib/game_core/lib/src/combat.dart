@@ -77,7 +77,7 @@ final class BattleReport {
 
 /// Park–Miller arithmetic stays below 2^53, including multiplication, so the
 /// same explicit state produces the same draws on Dart VM and Dart JavaScript.
-({int value, int nextState}) _draw(int state, int range) {
+({int value, int nextState}) drawBattleRoll(int state, int range) {
   final next = (state * 48271) % rngModulus;
   return (value: next % range, nextState: next);
 }
@@ -110,7 +110,7 @@ BattleReport simulateBattle(
     number <= encounter.maxRounds && hp > 0 && enemyHp > 0;
     number++
   ) {
-    final playerDraw = _draw(rng, 5);
+    final playerDraw = drawBattleRoll(rng, 5);
     rng = playerDraw.nextState;
     final intendedPlayerDamage = _atLeastOne(
       encounter.playerAttack + outgoingModifier + playerDraw.value - 2,
@@ -121,7 +121,7 @@ BattleReport simulateBattle(
     enemyHp -= playerDamage;
     var enemyDamage = 0;
     if (enemyHp > 0) {
-      final enemyDraw = _draw(rng, 5);
+      final enemyDraw = drawBattleRoll(rng, 5);
       rng = enemyDraw.nextState;
       final intendedEnemyDamage = _atLeastOne(
         encounter.enemyAttack + incomingModifier + enemyDraw.value - 2,
