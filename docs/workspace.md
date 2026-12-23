@@ -20,18 +20,18 @@
 
 | 路径 | 包名 | 职责 | 内部依赖 |
 | --- | --- | --- | --- |
-| 仓库根 | `jinyong_world` | 启动、主题、内容加载、依赖装配与应用页面 | 运行依赖五个规则／基础设施／展示／主角包；开发依赖十五个内容创作包 |
+| 仓库根 | `jinyong_world` | 启动、主题、内容加载、依赖装配与应用页面 | 运行依赖五个规则／基础设施／展示／主角包与十五个内容包 |
 | `app_lib/game_player/` | `app_game_player` | 不可变主角配置、创建选项、输入校验、称谓渲染与独立外观随机化 | 无 |
 | `app_lib/game_core/` | `app_game_core` | 内容模型、不可变状态、条件求值、动作归约、确定性战斗 | `app_game_player` |
 | `app_lib/game_storage/` | `app_game_storage` | 存档编码／解码、本地持久化 | `app_game_core` |
 | `app_lib/game_engine/` | `app_game_engine` | Flame 地图与点选展示 | `app_game_core` |
 | `app_widget/game/` | `app_game_widget` | 战报对话框等可复用 Flutter 界面 | `app_game_core` |
-| `app_lib/story_<slug>/`，共十四包 | `app_story_<slug>` | 各天书的草稿清单、设计蓝图和引用声明 | 无 Dart 运行时依赖；内容通过 ID 引用统一角色与公开事实 |
+| `app_lib/story_<slug>/`，共十四包 | `app_story_<slug>` | 各天书的清单、设计蓝图、寻卷短篇和引用声明 | 无 Dart 运行时依赖；内容通过 ID 引用统一角色与公开事实 |
 | `app_lib/game_characters/` | `app_game_characters` | 全部人物的稳定身份、名录与静态设计 | 无 Dart 运行时依赖 |
 
-`app_game_core` 的运行时代码为纯 Dart；存档包、Flame 展示包和 Flutter 组件包可使用各自需要的平台依赖。根应用通过 `lib/main.dart` 启动，在 `lib/app.dart` 装配，在 `lib/bootstrap.dart` 加载根内容资产，在 `lib/screens/player/` 和 `lib/screens/game/` 组合主菜单、创建、只读角色浏览、地图与场景页面。主角配置包保持纯 Dart，Flutter 立绘展示与着色器加载由根应用负责。
+`app_game_core` 的运行时代码为纯 Dart；存档包、Flame 展示包和 Flutter 组件包可使用各自需要的平台依赖。根应用通过 `lib/main.dart` 启动，在 `lib/app.dart` 装配，在 `lib/bootstrap.dart` 加载根目录与包内内容资产，在 `lib/screens/player/`、`lib/screens/game/` 和 `lib/screens/story/` 组合主菜单、角色、地图、场景、故事图谱和终章。主角配置包保持纯 Dart，Flutter 立绘展示与着色器加载由根应用负责。
 
-十五个内容创作包同样保持纯 Dart。各包的 `lib/<package_name>.dart` 提供 `packageName`、`id`、`manifestUri` 三个定位字段，开发工具由公开入口解析 `lib/content/` 的 JSON 和设计资料。根 `dev_dependencies` 将这些包提供给创作校验工具；目前不在根应用加载链中，也不因加入 workspace 自动成为 Flutter 资源。
+十五个内容创作包同样保持纯 Dart。各包的 `lib/<package_name>.dart` 提供 `packageName`、`id`、`manifestUri` 三个定位字段，开发工具由公开入口解析 `lib/content/` 的 JSON 和设计资料。根 `dependencies` 引入这些包，应用和工具共用 `lib/story_package_sources.dart`。根 `flutter.assets` 逐项列出各包运行 JSON，仅加入 workspace 无法打包这些资源。
 
 子包不能依赖根 `jinyong_world`。跨包导入各包的公开入口，例如 `package:app_game_core/app_game_core.dart`，不越过入口导入另一个包的 `src/`。展示层只提交动作、观察状态和播放战报；持久化由根应用接入，规则包不承担副作用。
 
@@ -46,7 +46,7 @@
 | 命令 | 用途 |
 | --- | --- |
 | `dart run melos bootstrap` | 解析并安装统一工作区依赖 |
-| `dart run melos run prepare` | 安装依赖，校验工作区、序章运行内容与故事包声明 |
+| `dart run melos run prepare` | 安装依赖，校验工作区、序章、故事包声明与运行内容装配 |
 | `dart run melos run format` | 格式化应用、包和开发工具 |
 | `dart run melos run format-check` | 检查格式，发现差异时返回失败 |
 | `dart run melos run analyze` | 依次运行纯 Dart 与 Flutter 分析 |
@@ -56,7 +56,7 @@
 | `dart run melos run test:dart` | 运行带测试目录的纯 Dart 包测试 |
 | `dart run melos run test:flutter` | 运行带测试目录的 Flutter 包与根应用测试 |
 | `dart run melos run validate-content` | 校验实际发布内容 `assets/content/prologue.json` |
-| `dart run melos run validate-story-packages` | 校验十四个草稿故事包和统一角色包的标识与引用声明 |
+| `dart run melos run validate-story-packages` | 校验故事与角色清单，装配序章、十四篇短篇和终章并检查引用 |
 | `dart run melos run verify-workspace` | 检查包成员与工作区结构约定 |
 | `dart run melos run build:web` | 构建 Web release，包含本地渲染器资源 |
 
@@ -66,21 +66,20 @@
 
 规则包的既有测试放在 `app_lib/game_core/test/engine_test.dart`，使用该包的 `test/fixtures/prologue.json`。固定夹具验证访问条件、分支、确定性战斗、状态不变性和存档兼容等规则行为，不随每次剧情编辑自动替换。完成工作区 bootstrap 后，可以从核心包目录运行 `dart test`。
 
-根 `test/` 验证完整应用流程，继续加载 `assets/content/prologue.json` 中的实际内容；内容校验也检查这份发布资产。固定规则夹具不会在游戏中加载，不能代替运行时内容的验证。
+根 `test/` 的故事流程用 `loadBundledContent()` 读取实际打包的序章、短篇、人物与终章。固定规则夹具只在包内测试中使用。根测试另行构造无效输入，检查错误引用和不兼容存档会被拒绝。
 
-根测试还验证内容创作契约的错误拒绝行为。`validate-story-packages` 检查草稿 schema、故事／天书／角色身份、角色引用与事实声明；地点目前只验证 `location.*` 标识格式，不验证地点存在或事件图连通。它不能替代后续多包装配、状态可达性或实际游玩验收。
-
-Melos 的包命令从各包目录执行，测试和工具必须明确文件来源。新增测试夹具放到所属包中；需要应用资产的流程测试留在根应用，不通过假定当前目录绕过包边界。
+`validate-story-packages` 检查命名空间和引用，再调用 `assembleCampaign` 联检地点、分支、配对关系与终章配置。结构验证与实际游玩分别验收。
 
 ## 保持的兼容契约
 
 当前序章入口继续遵循以下约定：
 
-- 运行时内容路径为 `assets/content/prologue.json`，由根应用打包和加载。
+- 序章路径保持 `assets/content/prologue.json`。根应用另加载 `assets/content/finale.json` 及各包 `packages/<package>/content/` 下的 JSON。
 - 字体仍位于 `assets/fonts/`，由根应用注册并供 Flutter 和 Flame 共用。
 - 本地存档键为 `jinyong_world.save.v1`，应用存档信封版本 `appSaveVersion` 保持 `1`；内部规则状态的格式和内容标识校验继续生效。
 - `GameState.player` 为可序列化主角资料。旧 v1 存档未提供该字段时采用默认主角并保留位置与进度，提供无效值时拒绝读取。
 - 序章内容版本保持 `jianghu_prologue` v1，新增 `home` 地点与家中事件，不删除或重命名既有 ID。新游戏从家中开始，旧存档仍恢复其保存地点。
+- 新档的 `campaignVersions` 记录清单、短篇、人物和终章版本。旧档只能在没有新故事进度时省略这张表。
 - 点选移动、访问条件、纯函数归约、自动战斗结算和战报播放语义保持一致。
 - 根 `web/` 和 Web release 构建继续作为当前可运行入口。
 
@@ -88,7 +87,7 @@ Melos 的包命令从各包目录执行，测试和工具必须明确文件来�
 
 字体扫描覆盖根 `lib/` 和五类子包的 `lib/`，包括嵌套插件包。规则测试夹具不属于字体输入，详见 [font-assets.md](font-assets.md)。
 
-内容包的公开 Dart 定位信息使用 ASCII；`draft` JSON 和 Markdown 目前是开发期资料，不属于运行时字体输入。正式启用故事前，应显式配置 Flutter 资源及内容加载，并将实际显示的文字加入字体覆盖检查。
+字体扫描还包括序章、终章、十四份故事清单与短篇、角色名录。设计 Markdown 不进入运行资产。
 
 ## 旧路径迁移对照
 

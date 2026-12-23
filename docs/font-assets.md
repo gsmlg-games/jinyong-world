@@ -14,7 +14,7 @@
 
 ## 子集范围与更新
 
-扫描输入为根应用的 `lib/**/*.dart`、`app_lib/`、`app_bloc/`、`app_widget/`、`app_form/`、`app_plugin/` 五个分类目录下所有子包的 `lib/**/*.dart`，以及运行时内容 `assets/content/prologue.json`。插件分类中的嵌套包也属于扫描范围。脚本保留这些输入中的所有非控制字符，因此将界面或规则文本移动到工作区包后仍能纳入字体子集。
+扫描输入为根应用的 `lib/**/*.dart`、`app_lib/`、`app_bloc/`、`app_widget/`、`app_form/`、`app_plugin/` 五个分类目录下所有子包的 `lib/**/*.dart`，以及序章和终章 `assets/content/{prologue,finale}.json`、统一角色名录 `app_lib/game_characters/lib/content/characters.json`、各卷 `app_lib/story_*/lib/content/{manifest,chapter}.json`。插件分类中的嵌套包也属于扫描范围。脚本保留这些输入中的所有非控制字符，因此将界面或规则文本移动到工作区包后仍能纳入字体子集。
 
 `app_lib/game_core/test/fixtures/prologue.json` 是固定规则测试夹具，不是运行时内容，也不作为字体文本来源。新增发布内容时更新实际资产和扫描输入；不要只更新测试夹具。
 
