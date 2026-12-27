@@ -93,7 +93,9 @@ Run `dart run melos run test:dart` for pure Dart packages and `dart run melos ru
 
 ## Sample route
 
-A new game enters `home` (竹溪小筑) directly after creation. Read the letter (`home_letter` / `read`) once, rest repeatedly (`home_rest` / `rest`), or use the door to open the map and select `village`. The letter is optional for travel. At home, the portrait opens the appearance editor.
+A new game saves the initial state at `home` (竹溪小筑). With the campaign assembled, `JourneyScreen` then plays the skippable opening. The binding and fourteen titles are presentation only. Playback never writes the save or dispatches rule actions. Continuing an interrupted opening restores the saved scene directly. The standalone prologue has no campaign to introduce and goes straight to the scene.
+
+Read the letter (`home_letter` / `read`) once, rest repeatedly (`home_rest` / `rest`), or use the door to open the map and select `village`. The letter is optional for travel. At home, the portrait opens the appearance editor.
 
 At `village`, hear a rumor (`village_rumor` / `listen`) and recover for free (`village_rest` / `rest`). The rumor reveals `inn`. At `inn`, choose to help (`inn_information` / `help`) or intimidate (`threaten`), unlocking `valley`. At `valley`, investigate (`valley_guard` / `challenge`) and resolve an automatic battle. Winning grants the prototype book and reveals `shrine`; defeat allows return to the village, recovery, and retry. At `shrine`, a follow-up event acknowledges the previous choice and book, proving a shared-state connection.
 
