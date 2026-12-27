@@ -1,25 +1,26 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:app_game_core/app_game_core.dart';
 import 'package:app_game_storage/app_game_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jinyong_world/bootstrap.dart';
 import 'package:jinyong_world/screens/game/journey_screen.dart';
 import 'package:jinyong_world/screens/player/player_portrait.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  final content = WorldContent.fromJson(
-    jsonDecode(File('assets/content/prologue.json').readAsStringSync())
-        as Map<String, dynamic>,
-  );
-  final original = encodeGameSave(
-    GameState.initial(
-      content,
-      player: PlayerProfile(name: '林澈'),
-    ).copyWith(locationId: 'village', turn: 7),
-    BattleTactic.defensive,
-  );
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late WorldContent content;
+  late String original;
+
+  setUpAll(() async {
+    content = await loadBundledContent();
+    original = encodeGameSave(
+      GameState.initial(
+        content,
+        player: PlayerProfile(name: '林澈'),
+      ).copyWith(locationId: 'village', turn: 7),
+      BattleTactic.defensive,
+    );
+  });
 
   String? slot;
   var rejectWrites = false;
@@ -139,7 +140,130 @@ void main() {
     await tap(tester, find.text('确认覆盖'));
     expect(writes, 1);
     expect(decodeGameSave(slot!, content).state.player.name, '柳云');
+    expect(find.text('出门游历'), findsNothing);
+    await tap(tester, find.text('跳过开场'));
     expect(find.text('柳云 · 竹溪小筑'), findsOneWidget);
+    expect(find.textContaining('天书收集系统已绑定'), findsOneWidget);
+    expect(find.textContaining('完成十四本天书的故事'), findsOneWidget);
+    expect(writes, 1);
+    await tap(tester, find.byKey(const ValueKey('open-atlas')));
+    expect(find.text('已获 0 / 14'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('follow-prologue')));
+    expect(find.text('村口传闻'), findsOneWidget);
+    expect(find.textContaining('一条孤零零的帆船'), findsOneWidget);
+    expect(writes, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a new hero crosses into the books and binds once', (
+    tester,
+  ) async {
+    slot = null;
+    await launch(tester);
+    await tap(tester, find.text('新游戏'));
+    await tester.enterText(find.byType(TextField), '沈听雨');
+    await tap(tester, find.text('女'));
+    await tap(tester, find.text('编辫'));
+    await tap(tester, find.text('进入江湖'));
+    final saved = slot!;
+    final hero = decodeGameSave(saved, content).state.player;
+    expect(hero.gender, PlayerGender.female);
+    expect(hero.hairStyle, HairStyle.braided);
+    expect(find.textContaining('桨声'), findsOneWidget);
+    await tap(tester, find.byTooltip('暂停开场'));
+    await tester.pump(const Duration(seconds: 25));
+    expect(find.textContaining('桨声'), findsOneWidget);
+    await tap(tester, find.byTooltip('继续播放'));
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.textContaining('穿越'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('天书收集系统'), findsOneWidget);
+    expect(find.textContaining('沈听雨女侠'), findsOneWidget);
+    expect(find.textContaining('绑定成功'), findsOneWidget);
+    expect(
+      tester
+          .widget<PlayerPortrait>(find.byType(PlayerPortrait))
+          .player
+          .toJson(),
+      hero.toJson(),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.textContaining('主线任务'), findsOneWidget);
+    expect(find.textContaining('完成十四本天书的故事'), findsOneWidget);
+    for (final book in content.campaign!.stories) {
+      expect(find.bySemanticsLabel(book.title), findsOneWidget);
+    }
+    expect(find.textContaining('天书残卷'), findsNothing);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('沈听雨 · 竹溪小筑'), findsOneWidget);
+    expect(find.text('天书脉络  0 / 14'), findsOneWidget);
+    expect(find.text('江湖行动 0'), findsOneWidget);
+    expect(slot, saved);
+    expect(writes, 1);
+    await tap(tester, find.byTooltip('保存并退出'));
+    expect(slot, saved);
+    await tap(tester, find.text('继续游戏'));
+    expect(find.text('跳过开场'), findsNothing);
+    expect(find.text('沈听雨 · 竹溪小筑'), findsOneWidget);
+    expect(writes, 2);
+    await tap(tester, find.text('书案密函'));
+    expect(find.textContaining('沈听雨女侠亲启'), findsOneWidget);
+    expect(find.textContaining('系统已苏醒'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('quitting during the opening leaves a playable initial save', (
+    tester,
+  ) async {
+    slot = null;
+    await launch(tester);
+    await tap(tester, find.text('新游戏'));
+    await tap(tester, find.text('进入江湖'));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('跳过开场'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await launch(tester);
+    await tap(tester, find.text('继续游戏'));
+    expect(find.text('跳过开场'), findsNothing);
+    expect(find.text('书案密函'), findsOneWidget);
+    expect(find.text('江湖行动 0'), findsOneWidget);
+    expect(writes, 1);
+    expect(
+      decodeGameSave(slot!, content).state.toJson(),
+      GameState.initial(content).toJson(),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('reduced motion keeps each scene readable until advanced', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    slot = null;
+    await launch(tester, size: const Size(320, 640));
+    await tap(tester, find.text('新游戏'));
+    await tap(tester, find.text('进入江湖'));
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.textContaining('桨声'), findsOneWidget);
+    await tap(tester, find.text('下一幕'));
+    expect(find.textContaining('穿越'), findsOneWidget);
+    await tap(tester, find.text('下一幕'));
+    expect(find.textContaining('查内姆少侠'), findsOneWidget);
+    await tap(tester, find.text('下一幕'));
+    expect(find.textContaining('主线任务'), findsOneWidget);
+    for (final size in [const Size(320, 640), const Size(640, 320)]) {
+      tester.view.physicalSize = size;
+      await tester.pump();
+      expect(find.bySemanticsLabel('鸳鸯刀'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await tap(tester, find.text('进入小筑'));
+    expect(find.text('查内姆 · 竹溪小筑'), findsOneWidget);
+    expect(writes, 1);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -161,6 +285,7 @@ void main() {
         '云雀',
       );
       expect(find.text('出门游历'), findsNothing);
+      expect(find.text('跳过开场'), findsNothing);
     },
   );
 

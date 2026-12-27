@@ -44,11 +44,17 @@ class _GameScreenState extends State<GameScreen> {
   bool _busy = false;
   StoryEvent? _followUp;
   late BattleTactic _tactic = widget.initialTactic;
-  late String _lastMessage = _state.locationId == 'home'
-      ? (_state.completedEvents.contains('home_letter')
-            ? '出门沿溪而下，便是溪山村。'
-            : '这是你在江湖中的家。书案上有一封写给你的密函。')
-      : '已读取存档，可以继续旅程。';
+  late String _lastMessage = _arrivalMessage();
+
+  String _arrivalMessage() {
+    if (_state.locationId != 'home') return '已读取存档，可以继续旅程。';
+    if (_state.turn == 0 && widget.content.campaign != null) {
+      return '天书收集系统已绑定。完成十四本天书的故事，找到回家的路。先看看书案上的密函。';
+    }
+    return _state.completedEvents.contains('home_letter')
+        ? '出门沿溪而下，便是溪山村。'
+        : '这是你在江湖中的家。书案上有一封写给你的密函。';
+  }
 
   String _render(String text) => renderPlayerText(text, _state.player);
 
@@ -202,7 +208,7 @@ class _GameScreenState extends State<GameScreen> {
         _state = restored.state;
         _game.state = restored.state;
         _tactic = restored.tactic;
-        _lastMessage = '已读取存档，可以继续旅程。';
+        _lastMessage = _arrivalMessage();
         _followUp = null;
         _mapVisible =
             _state.locationId != 'home' &&

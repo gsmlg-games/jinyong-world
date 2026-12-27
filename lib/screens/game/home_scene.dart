@@ -152,6 +152,10 @@ class HomeScene extends StatelessWidget {
     side: const BorderSide(color: Color(0xffddb77e)),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    textStyle: const TextStyle(fontSize: 16, letterSpacing: 1),
+    textStyle: const TextStyle(
+      fontFamily: 'JianghuSans',
+      fontSize: 16,
+      letterSpacing: 1,
+    ),
   );
 }

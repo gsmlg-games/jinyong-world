@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../player/player_screen.dart';
 import 'game_screen.dart';
 import 'main_menu.dart';
+import 'opening_scene.dart';
 
 typedef _Journey = ({GameState state, BattleTactic tactic});
 
@@ -27,7 +28,7 @@ class JourneyScreen extends StatefulWidget {
   State<JourneyScreen> createState() => _JourneyScreenState();
 }
 
-enum _Page { reading, menu, create, browse, playing, exit }
+enum _Page { reading, menu, create, browse, opening, playing, exit }
 
 class _JourneyScreenState extends State<JourneyScreen> {
   _Page _page = _Page.reading;
@@ -99,7 +100,8 @@ class _JourneyScreenState extends State<JourneyScreen> {
       if (!mounted) return;
       setState(() {
         _journey = (state: state, tactic: tactic);
-        _page = _Page.playing;
+        // The standalone prologue has no book campaigns to introduce.
+        _page = widget.content.campaign == null ? _Page.playing : _Page.opening;
       });
     } catch (_) {
       if (mounted) {
@@ -130,7 +132,15 @@ class _JourneyScreenState extends State<JourneyScreen> {
     _Page.menu => MainMenu(
       player: _journey?.state.player,
       error: _readError,
-      onNew: () => setState(() => _page = _Page.create),
+      onNew: () {
+        if (widget.content.campaign != null) {
+          precacheImage(
+            const AssetImage('assets/scenes/rainy_night.webp'),
+            context,
+          );
+        }
+        setState(() => _page = _Page.create);
+      },
       onContinue: _journey == null && _readError == null
           ? null
           : () => _readSlot(enter: true),
@@ -171,13 +181,28 @@ class _JourneyScreenState extends State<JourneyScreen> {
         onCancel: _readSlot,
       ),
     ),
-    _Page.playing => GameScreen(
-      content: widget.content,
-      readSave: widget.readSave,
-      writeSave: widget.writeSave,
-      initialState: _journey!.state,
-      initialTactic: _journey!.tactic,
-      onExit: _readSlot,
+    _Page.opening || _Page.playing => AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 350),
+      // Keep the final painted frame opaque underneath the arriving scene.
+      transitionBuilder: (child, animation) => child is OpeningScene
+          ? child
+          : FadeTransition(opacity: animation, child: child),
+      child: _page == _Page.opening
+          ? OpeningScene(
+              player: _journey!.state.player,
+              campaign: widget.content.campaign!,
+              onFinished: () => setState(() => _page = _Page.playing),
+            )
+          : GameScreen(
+              content: widget.content,
+              readSave: widget.readSave,
+              writeSave: widget.writeSave,
+              initialState: _journey!.state,
+              initialTactic: _journey!.tactic,
+              onExit: _readSlot,
+            ),
     ),
   };
 }

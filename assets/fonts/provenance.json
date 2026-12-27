@@ -49,6 +49,9 @@
     "lib/screens/game/home_scene.dart",
     "lib/screens/game/journey_screen.dart",
     "lib/screens/game/main_menu.dart",
+    "lib/screens/game/opening_books.dart",
+    "lib/screens/game/opening_effects.dart",
+    "lib/screens/game/opening_scene.dart",
     "lib/screens/player/player_portrait.dart",
     "lib/screens/player/player_screen.dart",
     "lib/screens/story/atlas_chapter.dart",
@@ -89,7 +92,7 @@
     "app_lib/story_yitian_tulong_ji/lib/content/chapter.json",
     "app_lib/story_yuanyang_dao/lib/content/chapter.json"
   ],
-  "sourceRequiredCodepointCount": 1319,
+  "sourceRequiredCodepointCount": 1330,
   "playerNameRanges": [
     "U+0030..U+0039",
     "U+0041..U+005A",
